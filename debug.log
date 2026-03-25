@@ -1,0 +1,15 @@
+REQUEST METHOD: POST
+POST: Array
+(
+    [id] => 
+    [title] => Sample
+    [discount] => 50%
+    [location] => Tenkasi 
+    [start_date] => 2026-03-04
+    [end_date] => 2026-03-05
+    [status] => active
+    [description] => 
+)
+
+
+PDO TYPE: NULL

@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BFC Hotel – Premium Food Experience</title>
+
+  <!-- FONTS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Poppins:wght@300;400;600;800&display=swap"
+    rel="stylesheet">
+
+  <!-- ICONS & ANIMATIONS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #0f2a44;
+      --secondary: #123c63;
+      --accent: #d4af37;
+      /* Gold */
+      --accent-light: #f1c94b;
+      --text-light: #f8fafc;
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-hover: rgba(255, 255, 255, 0.15);
+      --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top left, var(--secondary), var(--primary));
+      color: var(--text-light);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--primary);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 5px;
+    }
+
+    /* ANIMATED BACKGROUND PARTICLES */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, var(--accent), transparent),
+        radial-gradient(2px 2px at 100px 80px, var(--accent-light), transparent),
+        radial-gradient(2px 2px at 40px 150px, var(--accent), transparent);
+      background-size: 500px 500px;
+      animation: stars 60s linear infinite;
+      opacity: 0.6;
+    }
+
+    @keyframes stars {
+      from {
+        background-position: 0 0;
+      }
+
+      to {
+        background-position: 0 1000px;
+      }
+    }
+
+    /* HEADER */
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      height: 90px;
+      /* Increased height for bigger logo */
+      background: rgba(15, 42, 68, 0.9);
+      /* Slightly darker for better contrast */
+      backdrop-filter: blur(15px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      z-index: 1000;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+      transition: 0.3s;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      text-decoration: none;
+    }
+
+    .logo img {
+      height: 75px;
+      /* Increased size */
+      width: auto;
+      filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.6));
+      transition: transform 0.3s ease;
+    }
+
+    .logo img:hover {
+      transform: scale(1.1) rotate(5deg);
+    }
+
+    .logo span {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      background: linear-gradient(45deg, var(--accent), #fff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    nav a {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      margin-left: 2rem;
+      font-weight: 500;
+      font-size: 0.95rem;
+      position: relative;
+      transition: 0.3s;
+    }
+
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: 0.3s;
+    }
+
+    nav a:hover {
+      color: var(--accent);
+    }
+
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    /* HERO SECTION */
+    .hero {
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 120px 20px 20px;
+      background: radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.05), transparent 60%);
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 4rem;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      background: linear-gradient(to right, #fff, var(--accent), #fff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 5s linear infinite;
+      background-size: 200%;
+    }
+
+    @keyframes shine {
+      0% {
+        background-position: 200%;
+      }
+
+      100% {
+        background-position: 0%;
+      }
+    }
+
+    .hero p {
+      font-size: 1.3rem;
+      margin-bottom: 2.5rem;
+      color: rgba(255, 255, 255, 0.7);
+      max-width: 600px;
+      line-height: 1.8;
+    }
+
+    .cta-btn {
+      padding: 16px 45px;
+      background: linear-gradient(45deg, var(--accent), var(--accent-light));
+      color: var(--primary);
+      font-weight: 800;
+      border-radius: 50px;
+      text-decoration: none;
+      font-size: 1.1rem;
+      box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+      transition: 0.4s;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 0 15px 40px rgba(212, 175, 55, 0.5);
+    }
+
+    /* 3D SLIDER */
+    .slider-container {
+      margin: 50px auto;
+      width: 100%;
+      max-width: 1000px;
+      perspective: 1000px;
+      overflow: hidden;
+      padding: 20px 0;
+    }
+
+    .slider-track {
+      display: flex;
+      gap: 20px;
+      animation: scroll 20s linear infinite;
+      width: max-content;
+    }
+
+    .slider-track:hover {
+      animation-play-state: paused;
+    }
+
+    .slide-item {
+      width: 280px;
+      height: 180px;
+      border-radius: 15px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+      transition: 0.4s;
+    }
+
+    .slide-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: 0.4s;
+    }
+
+    .slide-item:hover {
+      transform: scale(1.1) rotateZ(2deg);
+      z-index: 10;
+      border: 2px solid var(--accent);
+    }
+
+    @keyframes scroll {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(calc(-300px * 6));
+      }
+    }
+
+    /* SECTIONS */
+    .section-title {
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      margin-bottom: 3rem;
+      color: var(--accent);
+      position: relative;
+      display: block;
+    }
+
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 3px;
+      background: var(--accent);
+      margin: 10px auto 0;
+      border-radius: 2px;
+    }
+
+    /* GLASS CARDS */
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 30px;
+      padding: 20px 8%;
+    }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 20px;
+      transition: 0.4s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      background: var(--glass-hover);
+      transform: translateY(-10px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+      border-color: rgba(212, 175, 55, 0.3);
+    }
+
+    /* FOOD CARD SPECIFIC */
+    .food-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 15px;
+      margin-bottom: 15px;
+    }
+
+    .food-card h3 {
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .food-card .price {
+      color: var(--accent);
+      font-size: 1.3rem;
+      font-weight: 800;
+      display: block;
+      margin-bottom: 15px;
+    }
+
+    .add-btn {
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 30px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .add-btn:hover {
+      background: var(--accent);
+      color: var(--primary);
+    }
+
+    /* STEPS & REVIEWS */
+    .step-card {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .step-card i {
+      font-size: 3rem;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+
+    .step-card h4 {
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+    }
+
+    .review-card {
+      font-style: italic;
+    }
+
+    .review-card .stars {
+      color: var(--accent);
+      margin-top: 10px;
+      display: block;
+    }
+
+    /* FLOAT CART */
+    .float-cart {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(45deg, var(--accent), var(--accent-light));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-size: 1.8rem;
+      box-shadow: 0 10px 30px rgba(212, 175, 55, 0.4);
+      cursor: pointer;
+      z-index: 900;
+      transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .float-cart:hover {
+      transform: scale(1.1) rotate(10deg);
+    }
+
+    .pulse-ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1.5);
+        opacity: 0;
+      }
+    }
+
+    /* FOOTER */
+    footer {
+      margin-top: 80px;
+      padding: 50px 20px;
+      background: rgba(0, 0, 0, 0.3);
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* RESPONSIVE */
+    @media(max-width: 768px) {
+      .hero h1 {
+        font-size: 2.8rem;
+      }
+
+      .grid-container {
+        padding: 20px 4%;
+      }
+    }
+
+    /* ── OFFER BANNER CAROUSEL ── */
+    .offer-carousel {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .offer-track {
+      display: flex;
+      transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+      will-change: transform;
+    }
+    .offer-card {
+      min-width: 100%;
+      background: #0d2b1f;
+      border-radius: 18px;
+      padding: 22px 20px 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid rgba(212,175,55,0.15);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .offer-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 80% 50%, rgba(212,175,55,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .offer-card-left { flex: 1; min-width: 0; }
+    .offer-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #4ade80;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+    .offer-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+    .offer-card h3 em { color: var(--accent); font-style: normal; }
+    .offer-shop-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #8b1a1a;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background 0.25s, transform 0.2s;
+      border: none;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+    }
+    .offer-shop-btn:hover { background: #a52020; transform: translateY(-1px); }
+    .offer-card-img {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+      flex-shrink: 0;
+    }
+    .offer-img-placeholder {
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      flex-shrink: 0;
+    }
+    .offer-expiry {
+      font-size: 0.68rem;
+      color: rgba(255,255,255,0.45);
+      margin-top: 8px;
+    }
+    .offer-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      padding-top: 10px;
+    }
+    .offer-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.25);
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .offer-dot.active { width: 18px; background: var(--accent); }
+  </style>
+</head>
+
+<body>
+
+  <!-- PARTICLES -->
+  <div class="particles"></div>
+
+  <!-- HEADER -->
+  <header>
+    <a href="index.html" class="logo">
+      <img src="images/logo.png" alt="BFC Hotel Logo">
+      <span>BFC Hotel</span>
+    </a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="menu.html">Menu</a>
+      <a href="cart.html" style="display:inline-flex;align-items:center;gap:5px;">
+        Cart <span
+          style="background:var(--accent);color:var(--primary);padding:2px 6px;border-radius:10px;font-size:0.7rem;">0</span>
+      </a>
+    </nav>
+  </header>
+
+  <!-- OFFER BANNER -->
+  <div id="offerBannerWrap" style="display:none; padding: 12px 20px 0; max-width:500px; margin:0 auto;">
+    <div class="offer-carousel">
+      <div id="offerTrack" class="offer-track"></div>
+      <div id="offerDots" class="offer-dots"></div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero" data-aos="zoom-out">
+    <h1 data-aos="fade-up" data-aos-delay="200">Taste the Premium <br>Experience</h1>
+    <p data-aos="fade-up" data-aos-delay="400">
+      Authentic flavors meet modern dining.<br>
+      The best Biryani & Fast Food in Madurai, delivered to your table.
+    </p>
+    <a href="menu.html" class="cta-btn" data-aos="fade-up" data-aos-delay="600">
+      Order Now <i class="fa-solid fa-arrow-right"></i>
+    </a>
+  </section>
+
+  <!-- SLIDER -->
+  <div class="slider-container" data-aos="fade-up">
+    <div class="slider-track">
+      <div class="slide-item"><img src="images/food1.jpg"></div>
+      <div class="slide-item"><img src="images/food2.jpg"></div>
+      <div class="slide-item"><img src="images/food3.jpg"></div>
+      <div class="slide-item"><img src="images/food4.jpg"></div>
+      <div class="slide-item"><img src="images/food5.jpg"></div>
+      <div class="slide-item"><img src="images/food6.jpg"></div>
+      <div class="slide-item"><img src="images/food7.jpg"></div>
+      <!-- Duplicate for smooth loop -->
+      <div class="slide-item"><img src="images/food1.jpg"></div>
+      <div class="slide-item"><img src="images/food2.jpg"></div>
+      <div class="slide-item"><img src="images/food3.jpg"></div>
+      <div class="slide-item"><img src="images/food4.jpg"></div>
+    </div>
+  </div>
+
+  <!-- POPULAR DISHES -->
+  <section>
+    <h2 class="section-title" data-aos="fade-up">Trending Now</h2>
+    <div class="grid-container">
+      <div class="card food-card" data-aos="fade-up" data-aos-delay="100">
+        <img src="images/food1.jpg">
+        <h3>Chicken Biryani</h3>
+        <span class="price">₹220</span>
+        <button class="add-btn" onclick="addToCartClick(this)">Add to Cart</button>
+      </div>
+      <div class="card food-card" data-aos="fade-up" data-aos-delay="200">
+        <img src="images/food7.jpg">
+        <h3>Mutton Biryani</h3>
+        <span class="price">₹320</span>
+        <button class="add-btn" onclick="addToCartClick(this)">Add to Cart</button>
+      </div>
+      <div class="card food-card" data-aos="fade-up" data-aos-delay="300">
+        <img src="images/food2.jpg">
+        <h3>Parotta Meal</h3>
+        <span class="price">₹160</span>
+        <button class="add-btn" onclick="addToCartClick(this)">Add to Cart</button>
+      </div>
+      <div class="card food-card" data-aos="fade-up" data-aos-delay="400">
+        <img src="images/food6.jpg">
+        <h3>Veg Noodles</h3>
+        <span class="price">₹140</span>
+        <button class="add-btn" onclick="addToCartClick(this)">Add to Cart</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUR MENU -->
+  <section>
+    <h2 class="section-title" data-aos="fade-up" style="margin-top:80px;">📋 Our Menu</h2>
+    <div style="text-align:center; margin-bottom:40px; color:rgba(255,255,255,0.7); font-size:1.1rem;"
+      data-aos="fade-up">
+      Explore a wide range of delicious dishes made for every taste.
+    </div>
+    <div class="grid-container">
+      <div class="card" data-aos="zoom-in" data-aos-delay="100" style="text-align:center;">
+        <i class="fa-solid fa-pizza-slice" style="font-size:2.5rem; color:var(--accent); margin-bottom:15px;"></i>
+        <h3>Starters & Snacks</h3>
+        <p style="opacity:0.7;">Crispy & Delicious</p>
+      </div>
+      <div class="card" data-aos="zoom-in" data-aos-delay="200" style="text-align:center;">
+        <i class="fa-solid fa-bowl-rice" style="font-size:2.5rem; color:var(--accent); margin-bottom:15px;"></i>
+        <h3>Main Course</h3>
+        <p style="opacity:0.7;">Hearty Meals</p>
+      </div>
+      <div class="card" data-aos="zoom-in" data-aos-delay="300" style="text-align:center;">
+        <i class="fa-solid fa-leaf" style="font-size:2.5rem; color:var(--accent); margin-bottom:15px;"></i>
+        <h3>Veg & Non-Veg Specials</h3>
+        <p style="opacity:0.7;">Chef's Choice</p>
+      </div>
+      <div class="card" data-aos="zoom-in" data-aos-delay="400" style="text-align:center;">
+        <i class="fa-solid fa-cake-candles" style="font-size:2.5rem; color:var(--accent); margin-bottom:15px;"></i>
+        <h3>Desserts</h3>
+        <p style="opacity:0.7;">Sweet Treats</p>
+      </div>
+      <div class="card" data-aos="zoom-in" data-aos-delay="500" style="text-align:center;">
+        <i class="fa-solid fa-glass-water" style="font-size:2.5rem; color:var(--accent); margin-bottom:15px;"></i>
+        <h3>Beverages</h3>
+        <p style="opacity:0.7;">Cool Refreshments</p>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:30px;" data-aos="fade-up">
+      <a href="menu.html" class="cta-btn">👉 View Full Menu</a>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section>
+    <h2 class="section-title" data-aos="fade-up" style="margin-top:80px;">🛒 How It Works</h2>
+    <div class="grid-container">
+      <div class="card step-card" data-aos="flip-up" data-aos-delay="100">
+        <i class="fa-solid fa-list-check"></i>
+        <h4>1️⃣ Choose your dishes</h4>
+        <p>Select your favorite food from our wide menu.</p>
+      </div>
+      <div class="card step-card" data-aos="flip-up" data-aos-delay="200">
+        <i class="fa-solid fa-mobile-screen-button"></i>
+        <h4>2️⃣ Place Order Online</h4>
+        <p>Confirm your order with just a few clicks.</p>
+      </div>
+      <div class="card step-card" data-aos="flip-up" data-aos-delay="300">
+        <i class="fa-solid fa-couch"></i>
+        <h4>3️⃣ Sit Back & Relax</h4>
+        <p>We are preparing your meal with care.</p>
+      </div>
+      <div class="card step-card" data-aos="flip-up" data-aos-delay="400">
+        <i class="fa-solid fa-fire-burner"></i>
+        <h4>4️⃣ Enjoy Fresh Food</h4>
+        <p>Served hot and delicious to your satisfaction.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY CHOOSE US -->
+  <section>
+    <h2 class="section-title" data-aos="fade-up" style="margin-top:80px;">⭐ Why Choose Us</h2>
+    <div class="grid-container" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+      <div class="card" data-aos="fade-right" data-aos-delay="100" style="display:flex; align-items:center; gap:15px;">
+        <i class="fa-solid fa-certificate" style="color:var(--accent); font-size:2rem;"></i>
+        <div>
+          <h4 style="margin-bottom:5px;">Fresh & Tasty</h4>
+          <p style="font-size:0.9rem; opacity:0.7;">Quality Ingredients</p>
+        </div>
+      </div>
+      <div class="card" data-aos="fade-right" data-aos-delay="200" style="display:flex; align-items:center; gap:15px;">
+        <i class="fa-solid fa-tags" style="color:var(--accent); font-size:2rem;"></i>
+        <div>
+          <h4 style="margin-bottom:5px;">Affordable Prices</h4>
+          <p style="font-size:0.9rem; opacity:0.7;">Best Value Meals</p>
+        </div>
+      </div>
+      <div class="card" data-aos="fade-right" data-aos-delay="300" style="display:flex; align-items:center; gap:15px;">
+        <i class="fa-solid fa-stopwatch" style="color:var(--accent); font-size:2rem;"></i>
+        <div>
+          <h4 style="margin-bottom:5px;">Fast Processing</h4>
+          <p style="font-size:0.9rem; opacity:0.7;">Quick Turnaround</p>
+        </div>
+      </div>
+      <div class="card" data-aos="fade-right" data-aos-delay="400" style="display:flex; align-items:center; gap:15px;">
+        <i class="fa-solid fa-users" style="color:var(--accent); font-size:2rem;"></i>
+        <div>
+          <h4 style="margin-bottom:5px;">Friendly Service</h4>
+          <p style="font-size:0.9rem; opacity:0.7;">Customer First</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CUSTOMER REVIEWS -->
+  <section>
+    <h2 class="section-title" data-aos="fade-up" style="margin-top:80px;">💬 Customer Reviews</h2>
+    <div class="grid-container">
+      <div class="card review-card" data-aos="fade-up" data-aos-delay="100">
+        <p>"The Chicken Biryani was absolutely heavenly! Perfectly cooked and full of flavor. Highly recommend!"</p>
+        <div class="stars">⭐⭐⭐⭐⭐</div>
+        <div style="margin-top:10px; font-weight:600; font-style:normal;">- Priya S.</div>
+      </div>
+      <div class="card review-card" data-aos="fade-up" data-aos-delay="200">
+        <p>"Super fast delivery and the food was steaming hot. Great service BFC!"</p>
+        <div class="stars">⭐⭐⭐⭐⭐</div>
+        <div style="margin-top:10px; font-weight:600; font-style:normal;">- Rahul K.</div>
+      </div>
+      <div class="card review-card" data-aos="fade-up" data-aos-delay="300">
+        <p>"Very affordable prices for such premium quality food. My go-to place for dinner."</p>
+        <div class="stars">⭐⭐⭐⭐⭐</div>
+        <div style="margin-top:10px; font-weight:600; font-style:normal;">- Anita M.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p style="font-size:1.2rem; color:var(--accent); font-family:'Playfair Display'">BFC Hotel</p>
+    <p>📍 Madurai Main Road, Tamil Nadu</p>
+    <p style="margin-top:10px; opacity:0.6;">© 2026 BFC Hotel. Designed with ❤️</p>
+  </footer>
+
+  <!-- FLOAT CART -->
+  <div class="float-cart" onclick="window.location.href='cart.html'">
+    <div class="pulse-ring"></div>
+    <i class="fa-solid fa-cart-shopping"></i>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    AOS.init({
+      duration: 1000,
+      once: true,
+      offset: 100
+    });
+
+    // CART LOGIC
+    function addToCartClick(btn) {
+      let card = btn.closest('.card');
+      let name = card.querySelector('h3').innerText;
+      let priceText = card.querySelector('.price').innerText.replace('₹', '').trim();
+      let price = parseInt(priceText);
+      let image = card.querySelector('img').src;
+
+      // Create a unique ID based on name for index items (since they don't have db IDs)
+      let id = 'idx_' + name.replace(/\s+/g, '_').toLowerCase();
+
+      addToCart(id, name, price, image);
+    }
+
+    function addToCart(id, name, price, image) {
+      let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+      // Try to find by ID first, then by name for backward compatibility
+      let existingItem = cart.find(item => item.id === id || item.name === name);
+
+      if (existingItem) {
+        existingItem.qty += 1;
+      } else {
+        cart.push({ id: id, name: name, price: price, image: image, qty: 1 });
+      }
+
+      localStorage.setItem('cart', JSON.stringify(cart));
+      updateCartCount();
+
+      // Visual feedback
+      alert(`${name} added to cart! 🛒`);
+    }
+
+    function updateCartCount() {
+      let cart = JSON.parse(localStorage.getItem('cart')) || [];
+      let count = cart.reduce((sum, item) => sum + item.qty, 0);
+      let badge = document.querySelector('nav a[href="cart.html"] span');
+      if (badge) badge.innerText = count;
+    }
+
+    // Initialize count
+    updateCartCount();
+
+    // Legacy listeners removal (not needed since we replaced triggers)
+  </script>
+
+
+  <!-- OFFER BANNER SCRIPT -->
+  <script>
+  (function() {
+    var current = 0, total = 0, timer = null;
+
+    function isActive(offer) {
+      var now = new Date();
+      var start = offer.start_date ? new Date(offer.start_date) : null;
+      var end   = offer.end_date   ? new Date(offer.end_date + 'T23:59:59') : null;
+      if (!offer.is_active && offer.is_active !== undefined) return false;
+      if (offer.is_active == 0) return false;
+      if (start && now < start) return false;
+      if (end   && now > end)   return false;
+      return true;
+    }
+
+    function formatExpiry(end_date) {
+      if (!end_date) return '';
+      var d = new Date(end_date);
+      return 'Valid till ' + d.toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
+    }
+
+    function goTo(idx) {
+      current = (idx + total) % total;
+      document.getElementById('offerTrack').style.transform = 'translateX(-' + (current * 100) + '%)';
+      var dots = document.querySelectorAll('.offer-dot');
+      dots.forEach(function(d, i) { d.classList.toggle('active', i === current); });
+    }
+
+    function startTimer(intervalSecs) {
+      if (timer) clearInterval(timer);
+      timer = setInterval(function() { goTo(current + 1); }, intervalSecs * 1000);
+    }
+
+    function render(offers) {
+      var active = offers.filter(isActive);
+      if (!active.length) return;
+
+      var wrap  = document.getElementById('offerBannerWrap');
+      var track = document.getElementById('offerTrack');
+      var dots  = document.getElementById('offerDots');
+      total = active.length;
+
+      track.innerHTML = active.map(function(o) {
+        var imgHtml = o.image
+          ? '<img class="offer-card-img" src="' + o.image + '" alt="' + o.title + '" onerror="this.style.display='none'">'
+          : '<div class="offer-img-placeholder">🍽️</div>';
+        var discountTag = o.discount_percentage
+          ? '<span class="offer-tag"><span>🏷</span>' + o.discount_percentage + '% OFF</span>'
+          : '<span class="offer-tag"><span>✨</span>Special Offer</span>';
+        var expiry = formatExpiry(o.end_date);
+        return '<div class="offer-card">'
+          + '<div class="offer-card-left">'
+          + discountTag
+          + '<h3>' + o.title + '</h3>'
+          + '<a href="menu.html?offer=' + o.id + '" class="offer-shop-btn">Shop Now &rarr;</a>'
+          + (expiry ? '<div class="offer-expiry">' + expiry + '</div>' : '')
+          + '</div>'
+          + imgHtml
+          + '</div>';
+      }).join('');
+
+      dots.innerHTML = active.map(function(_, i) {
+        return '<div class="offer-dot' + (i === 0 ? ' active' : '') + '" onclick="(function(){offerGoTo(' + i + ')})()"></div>';
+      }).join('');
+
+      wrap.style.display = 'block';
+      goTo(0);
+      if (total > 1) startTimer(5);
+    }
+
+    window.offerGoTo = function(i) { goTo(i); startTimer(5); };
+
+    fetch('offer_fetch.php')
+      .then(function(r) { return r.json(); })
+      .then(render)
+      .catch(function() {});
+  })();
+  </script>
+</body>
+
+</html>
