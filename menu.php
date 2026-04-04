@@ -1,3 +1,7 @@
+<?php
+session_start();
+$isLoggedIn = isset($_SESSION['user_id']) ? 'true' : 'false';
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -468,7 +472,7 @@
         </a>
         <nav>
             <a href="index.html">Home</a>
-            <a href="cart.html" style="display:inline-flex;align-items:center;gap:5px;">
+            <a href="cart.php" style="display:inline-flex;align-items:center;gap:5px;">
                 Cart <span id="cartCount"
                     style="background:var(--accent);color:var(--primary);padding:2px 6px;border-radius:10px;font-size:0.7rem;">0</span>
             </a>
@@ -521,7 +525,7 @@
     </div>
 
     <!-- FLOAT CART -->
-    <div class="float-cart" onclick="window.location.href='cart.html'">
+    <div class="float-cart" onclick="window.location.href='cart.php'">
         <i class="fa-solid fa-cart-shopping"></i>
     </div>
 
@@ -675,8 +679,16 @@
             renderMenu(items);
         }
 
-        // CART LOGIC (unchanged)
+        // CART LOGIC (Protected)
+        const isLoggedIn = <?php echo $isLoggedIn; ?>;
+        
         function addToCart(id, name, price, image) {
+            if (!isLoggedIn) {
+                alert("Please login to add items to your cart.");
+                window.location.href = "login.php";
+                return;
+            }
+
             let cart = JSON.parse(localStorage.getItem('cart')) || [];
 
             let existingItem = cart.find(item => item.id == id);

@@ -178,7 +178,7 @@
         <img src="images/logo.png" alt="Logo">
         <span>BFC Hotel</span>
     </a>
-    <a href="menu.html" class="back-btn">← Continue Shopping</a>
+    <a href="menu.php" class="back-btn">← Continue Shopping</a>
 </header>
 
 <div class="container" id="cartContainer"></div>
@@ -267,7 +267,7 @@ function removeItem(index) {
 }
 
 function proceedCheckout() {
-    window.location.href = "checkout.html";
+    window.location.href = "checkout.php";
 }
 
 renderCart();

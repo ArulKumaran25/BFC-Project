@@ -584,8 +584,8 @@
     </a>
     <nav>
       <a href="index.html">Home</a>
-      <a href="menu.html">Menu</a>
-      <a href="cart.html" style="display:inline-flex;align-items:center;gap:5px;">
+      <a href="menu.php">Menu</a>
+      <a href="cart.php" style="display:inline-flex;align-items:center;gap:5px;">
         Cart <span
           style="background:var(--accent);color:var(--primary);padding:2px 6px;border-radius:10px;font-size:0.7rem;">0</span>
       </a>
@@ -607,7 +607,7 @@
       Authentic flavors meet modern dining.<br>
       The best Biryani & Fast Food in Madurai, delivered to your table.
     </p>
-    <a href="menu.html" class="cta-btn" data-aos="fade-up" data-aos-delay="600">
+    <a href="menu.php" class="cta-btn" data-aos="fade-up" data-aos-delay="600">
       Order Now <i class="fa-solid fa-arrow-right"></i>
     </a>
   </section>
@@ -696,7 +696,7 @@
       </div>
     </div>
     <div style="text-align:center; margin-top:30px;" data-aos="fade-up">
-      <a href="menu.html" class="cta-btn">👉 View Full Menu</a>
+      <a href="menu.php" class="cta-btn">👉 View Full Menu</a>
     </div>
   </section>
 
@@ -792,7 +792,7 @@
   </footer>
 
   <!-- FLOAT CART -->
-  <div class="float-cart" onclick="window.location.href='cart.html'">
+  <div class="float-cart" onclick="window.location.href='cart.php'">
     <div class="pulse-ring"></div>
     <i class="fa-solid fa-cart-shopping"></i>
   </div>
@@ -842,7 +842,7 @@
     function updateCartCount() {
       let cart = JSON.parse(localStorage.getItem('cart')) || [];
       let count = cart.reduce((sum, item) => sum + item.qty, 0);
-      let badge = document.querySelector('nav a[href="cart.html"] span');
+      let badge = document.querySelector('nav a[href="cart.php"] span');
       if (badge) badge.innerText = count;
     }
 
@@ -908,7 +908,7 @@
           + '<div class="offer-card-left">'
           + discountTag
           + '<h3>' + o.title + '</h3>'
-          + '<a href="menu.html?offer=' + o.id + '" class="offer-shop-btn">Shop Now &rarr;</a>'
+          + '<a href="menu.php?offer=' + o.id + '" class="offer-shop-btn">Shop Now &rarr;</a>'
           + (expiry ? '<div class="offer-expiry">' + expiry + '</div>' : '')
           + '</div>'
           + imgHtml
