@@ -2,6 +2,7 @@
 session_start();
 session_unset();
 session_destroy();
-header("Location: login.php");
+$redirect = $_SERVER['HTTP_REFERER'] ?? 'index.html';
+header("Location: $redirect");
 exit;
 ?>

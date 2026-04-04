@@ -476,6 +476,26 @@ $isLoggedIn = isset($_SESSION['user_id']) ? 'true' : 'false';
                 Cart <span id="cartCount"
                     style="background:var(--accent);color:var(--primary);padding:2px 6px;border-radius:10px;font-size:0.7rem;">0</span>
             </a>
+            <?php if(isset($_SESSION['user_id'])): ?>
+                <div style="display:inline-block; margin-left:2rem; position:relative;" class="user-dropdown">
+                    <a href="#" style="margin-left:0; color:var(--accent); display:flex; align-items:center; gap:8px;">
+                        <i class="fa-solid fa-circle-user" style="font-size:1.2rem;"></i>
+                        <?= htmlspecialchars($_SESSION['user_name'] ?? 'User') ?>
+                    </a>
+                    <div style="position:absolute; top:100%; right:0; background:var(--primary); padding:10px; border-radius:10px; border:1px solid var(--glass-border); margin-top:10px; display:none; flex-direction:column; gap:10px; min-width:120px;" class="dropdown-menu">
+                        <a href="logout.php" style="margin:0; color:#ff6b6b;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                    </div>
+                </div>
+                <script>
+                    document.querySelector('.user-dropdown > a').addEventListener('click', function(e) {
+                        e.preventDefault();
+                        var menu = this.nextElementSibling;
+                        menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+                    });
+                </script>
+            <?php else: ?>
+                <a href="login.php" style="color:var(--accent); margin-left:2rem;"><i class="fa-solid fa-user"></i> Login / Sign Up</a>
+            <?php endif; ?>
         </nav>
     </header>
 

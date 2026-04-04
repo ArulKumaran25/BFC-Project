@@ -11,6 +11,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     if (empty($email) || empty($password)) {
         $error = "Please fill in all fields.";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $error = "Please enter a valid email address.";
     } else {
         $stmt = $conn->prepare("SELECT id, full_name, password FROM users WHERE email = ?");
         $stmt->bind_param("s", $email);
@@ -151,6 +153,29 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             background: rgba(0, 0, 0, 0.4);
         }
 
+        .password-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-wrapper input {
+            padding-right: 45px;
+        }
+
+        .password-wrapper i {
+            position: absolute;
+            right: 15px;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+            transition: 0.3s;
+        }
+
+        .password-wrapper i:hover {
+            color: var(--accent);
+        }
+
         .primary-btn {
             width: 100%;
             padding: 16px;
@@ -226,15 +251,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 <div class="alert-error"><?= htmlspecialchars($error) ?></div>
             <?php endif; ?>
 
-            <form method="POST" action="login.php">
+            <form method="POST" action="login.php" novalidate>
                 <div class="form-group">
                     <label>Email Address</label>
-                    <input type="email" name="email" placeholder="Enter your email" required value="<?= htmlspecialchars($email ?? '') ?>">
+                    <input type="email" name="email" placeholder="Enter your email" value="<?= htmlspecialchars($email ?? '') ?>">
                 </div>
                 
                 <div class="form-group">
                     <label>Password</label>
-                    <input type="password" name="password" placeholder="Enter your password" required>
+                    <div class="password-wrapper">
+                        <input type="password" id="password_input" name="password" placeholder="Enter your password" value="<?= htmlspecialchars($password ?? '') ?>">
+                        <i class="fa-solid fa-eye" onclick="togglePassword('password_input', this)"></i>
+                    </div>
                 </div>
                 
                 <button type="submit" class="primary-btn">Login <i class="fa-solid fa-right-to-bracket" style="margin-left: 8px;"></i></button>
@@ -243,5 +271,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <a href="signup.php" class="switch-link">Don't have an account? <span>Sign Up</span></a>
         </div>
     </div>
+    <script>
+        function togglePassword(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = "password";
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+    </script>
 </body>
 </html>

@@ -14,10 +14,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     if (empty($full_name) || empty($email) || empty($password) || empty($confirm_password)) {
         $error = "Please fill in all required fields.";
+    } elseif (!preg_match('/^[a-zA-Z0-9._]+@gmail\.com$/', $email)) {
+        $error = "Please enter a valid Gmail address (e.g. example@gmail.com).";
+    } elseif (!empty($phone) && !preg_match('/^\+?[0-9\s\-]{10,15}$/', $phone)) {
+        $error = "Please enter a valid phone number.";
     } elseif ($password !== $confirm_password) {
         $error = "Passwords do not match.";
-    } elseif (strlen($password) < 6) {
-        $error = "Password must be at least 6 characters long.";
+    } elseif (strlen($password) < 8 || !preg_match('/[A-Z]/', $password) || !preg_match('/[0-9]/', $password) || !preg_match('/[\W]/', $password)) {
+        $error = "Password must be at least 8 characters long, contain at least 1 uppercase letter, 1 number, and 1 special character.";
     } else {
         // Check if email already exists
         $stmt = $conn->prepare("SELECT id FROM users WHERE email = ?");
@@ -162,6 +166,29 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             outline: none;
             background: rgba(0, 0, 0, 0.4);
         }
+        
+        .password-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-wrapper input {
+            padding-right: 45px;
+        }
+
+        .password-wrapper i {
+            position: absolute;
+            right: 15px;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+            transition: 0.3s;
+        }
+
+        .password-wrapper i:hover {
+            color: var(--accent);
+        }
 
         .primary-btn {
             width: 100%;
@@ -223,15 +250,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 <div class="alert-error"><?= htmlspecialchars($error) ?></div>
             <?php endif; ?>
 
-            <form method="POST" action="signup.php">
+            <form method="POST" action="signup.php" novalidate>
                 <div class="form-group">
                     <label>Full Name <span style="color:var(--accent)">*</span></label>
-                    <input type="text" name="full_name" placeholder="John Doe" required value="<?= htmlspecialchars($full_name ?? '') ?>">
+                    <input type="text" name="full_name" placeholder="John Doe" value="<?= htmlspecialchars($full_name ?? '') ?>">
                 </div>
 
                 <div class="form-group">
                     <label>Email Address <span style="color:var(--accent)">*</span></label>
-                    <input type="email" name="email" placeholder="john@example.com" required value="<?= htmlspecialchars($email ?? '') ?>">
+                    <input type="email" name="email" placeholder="john@example.com" value="<?= htmlspecialchars($email ?? '') ?>">
                 </div>
 
                 <div class="form-group">
@@ -241,12 +268,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 
                 <div class="form-group">
                     <label>Password <span style="color:var(--accent)">*</span></label>
-                    <input type="password" name="password" placeholder="At least 6 characters" required>
+                    <div class="password-wrapper">
+                        <input type="password" id="password_input" name="password" placeholder="Min 8 chars, 1 uppercase, 1 num, 1 special" value="<?= htmlspecialchars($password ?? '') ?>">
+                        <i class="fa-solid fa-eye" onclick="togglePassword('password_input', this)"></i>
+                    </div>
                 </div>
 
                 <div class="form-group">
                     <label>Confirm Password <span style="color:var(--accent)">*</span></label>
-                    <input type="password" name="confirm_password" placeholder="Retype password" required>
+                    <div class="password-wrapper">
+                        <input type="password" id="confirm_password_input" name="confirm_password" placeholder="Retype password" value="<?= htmlspecialchars($confirm_password ?? '') ?>">
+                        <i class="fa-solid fa-eye" onclick="togglePassword('confirm_password_input', this)"></i>
+                    </div>
                 </div>
                 
                 <button type="submit" class="primary-btn">Sign Up <i class="fa-solid fa-user-plus" style="margin-left: 8px;"></i></button>
@@ -255,5 +288,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <a href="login.php" class="switch-link">Already have an account? <span>Login</span></a>
         </div>
     </div>
+    <script>
+        function togglePassword(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = "password";
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+    </script>
 </body>
 </html>

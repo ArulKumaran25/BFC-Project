@@ -1,3 +1,4 @@
+<?php session_start(); ?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -275,9 +276,31 @@
         <a href="index.html" class="logo">
             <i class="fa-solid fa-hotel" style="font-size: 2rem;"></i> BFC Hotel
         </a>
-        <a href="cart.php" class="back-link">
-            <i class="fa-solid fa-arrow-left"></i> Back to Cart
-        </a>
+        <div style="display:flex; align-items:center; gap:20px;">
+            <a href="cart.php" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i> Back to Cart
+            </a>
+            <?php if(isset($_SESSION['user_id'])): ?>
+                <div style="position:relative;" class="user-dropdown">
+                    <a href="#" style="color:var(--accent); display:flex; align-items:center; gap:8px; text-decoration:none; font-weight:600;">
+                        <i class="fa-solid fa-circle-user" style="font-size:1.2rem;"></i>
+                        <?= htmlspecialchars($_SESSION['user_name'] ?? 'User') ?>
+                    </a>
+                    <div style="position:absolute; top:100%; right:0; background:var(--primary); padding:10px; border-radius:10px; border:1px solid var(--glass-border); margin-top:10px; display:none; flex-direction:column; gap:10px; min-width:120px;" class="dropdown-menu">
+                        <a href="logout.php" style="margin:0; color:#ff6b6b; text-decoration:none;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                    </div>
+                </div>
+                <script>
+                    document.querySelector('.user-dropdown > a').addEventListener('click', function(e) {
+                        e.preventDefault();
+                        var menu = this.nextElementSibling;
+                        menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+                    });
+                </script>
+            <?php else: ?>
+                <a href="login.php" style="color:var(--accent); text-decoration:none; font-weight:600;"><i class="fa-solid fa-user"></i> Login / Sign Up</a>
+            <?php endif; ?>
+        </div>
     </header>
 
     <div class="checkout-container">
