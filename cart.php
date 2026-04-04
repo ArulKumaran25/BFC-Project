@@ -226,6 +226,7 @@ const checkoutBar = document.getElementById("checkoutBar");
 const totalDisplay = document.getElementById("totalDisplay");
 
 function renderCart() {
+    localStorage.setItem("cart", JSON.stringify(cart));
     container.innerHTML = "";
     let total = 0;
 
@@ -268,7 +269,6 @@ function renderCart() {
     });
 
     totalDisplay.innerText = total;
-    localStorage.setItem("cart", JSON.stringify(cart));
 }
 
 function updateQty(index, change) {
