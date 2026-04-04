@@ -290,11 +290,18 @@ function removeItem(index) {
 }
 
 function proceedCheckout() {
+    // ── SERVICEABILITY GATE ──
+    if (typeof enforceServiceable === 'function' && !enforceServiceable()) {
+        return; // location_manager.js shows the modal
+    }
     window.location.href = "checkout.php";
 }
 
 renderCart();
 </script>
+
+<!-- Location Manager Script -->
+<script src="location_manager.js"></script>
 
 </body>
 </html>

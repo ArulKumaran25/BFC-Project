@@ -648,6 +648,9 @@ $isLoggedIn = isset($_SESSION['user_id']) ? 'true' : 'false';
                 `;
                 grid.appendChild(div);
             });
+
+            // Re-apply cart UI after dynamic cards are rendered
+            if (typeof applyCartUI === 'function') applyCartUI();
         }
 
         // TYPE FILTER (Veg / Non-Veg)
@@ -709,6 +712,11 @@ $isLoggedIn = isset($_SESSION['user_id']) ? 'true' : 'false';
                 return;
             }
 
+            // ── SERVICEABILITY GATE ──
+            if (typeof enforceServiceable === 'function' && !enforceServiceable()) {
+                return; // location_manager.js will open the modal automatically
+            }
+
             let cart = JSON.parse(localStorage.getItem('cart')) || [];
 
             let existingItem = cart.find(item => item.id == id);
@@ -722,6 +730,11 @@ $isLoggedIn = isset($_SESSION['user_id']) ? 'true' : 'false';
             localStorage.setItem('cart', JSON.stringify(cart));
             updateCartCount();
             alert(`${name} added to cart! 🛒`);
+        }
+
+        // Called by location_manager.js after location changes
+        function onLocationUpdated() {
+            updateCartCount();
         }
 
         function updateCartCount() {
@@ -786,6 +799,9 @@ $isLoggedIn = isset($_SESSION['user_id']) ? 'true' : 'false';
       .catch(function() {});
   })();
   </script>
+
+  <!-- Location Manager Script -->
+  <script src="location_manager.js"></script>
 </body>
 
 </html>

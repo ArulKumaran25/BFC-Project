@@ -44,6 +44,23 @@ try {
     }
 
     // Insert order into orders table
+    // ── BACKEND SERVICEABILITY HARD CHECK ──
+    $delivery_city = trim($data['delivery_location'] ?? $address);
+    $locStmt = $conn->prepare("SELECT is_active FROM serviceable_locations WHERE LOWER(city_name) = LOWER(?)");
+    $locStmt->bind_param("s", $delivery_city);
+    $locStmt->execute();
+    $locResult = $locStmt->get_result();
+    $locRow = $locResult->fetch_assoc();
+    $locStmt->close();
+
+    if (!$locRow || $locRow['is_active'] != 1) {
+        echo json_encode([
+            "success" => false,
+            "message" => "Sorry, we do not deliver to '{$delivery_city}' yet. Please select a serviceable location."
+        ]);
+        exit;
+    }
+
     $stmt = $conn->prepare("INSERT INTO orders 
         (order_id, customer_name, phone, address, total_amount, payment_method, status, created_at) 
         VALUES (?, ?, ?, ?, ?, ?, 'received', NOW())");

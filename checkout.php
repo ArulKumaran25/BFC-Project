@@ -371,8 +371,26 @@
         let selectedPayment = "COD";
         let orderTotal = 0;
 
+        // ── SERVICEABILITY GUARD (runs before anything else) ──
+        (function() {
+            const loc    = localStorage.getItem('delivery_location');
+            const isServ = localStorage.getItem('is_serviceable');
+            if (!loc || isServ !== 'true') {
+                alert('Please select a valid serviceable delivery location before checking out.');
+                window.location.href = 'menu.php';
+            }
+        })();
+
         // Load summary on page load
         window.addEventListener('load', () => {
+            // Pre-fill city in the address placeholder
+            const savedLoc = localStorage.getItem('delivery_location');
+            if (savedLoc) {
+                const addrField = document.getElementById('address');
+                if (addrField && !addrField.value) {
+                    addrField.placeholder = `House No, Street, ${savedLoc}...`;
+                }
+            }
             if (cart.length === 0) {
                 document.getElementById('items').innerHTML = `
                     <div style="text-align:center; padding:40px; color:var(--accent);">
@@ -459,6 +477,7 @@
                     customer_name: name,
                     phone: phone,
                     address: address,
+                    delivery_location: localStorage.getItem('delivery_location') || '',
                     total_amount: orderTotal,
                     payment_method: selectedPayment,
                     items: cart,
@@ -509,6 +528,9 @@
             }
         });
     </script>
+
+    <!-- Location Manager Script -->
+    <script src="location_manager.js"></script>
 
 </body>
 

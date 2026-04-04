@@ -811,22 +811,23 @@
 
     // CART LOGIC
     function addToCartClick(btn) {
+      // ── SERVICEABILITY GATE ──
+      if (typeof enforceServiceable === 'function' && !enforceServiceable()) return;
+
       let card = btn.closest('.card');
       let name = card.querySelector('h3').innerText;
       let priceText = card.querySelector('.price').innerText.replace('₹', '').trim();
       let price = parseInt(priceText);
       let image = card.querySelector('img').src;
-
-      // Create a unique ID based on name for index items (since they don't have db IDs)
       let id = 'idx_' + name.replace(/\s+/g, '_').toLowerCase();
-
       addToCart(id, name, price, image);
     }
 
     function addToCart(id, name, price, image) {
-      let cart = JSON.parse(localStorage.getItem('cart')) || [];
+      // ── SERVICEABILITY GATE ──
+      if (typeof enforceServiceable === 'function' && !enforceServiceable()) return;
 
-      // Try to find by ID first, then by name for backward compatibility
+      let cart = JSON.parse(localStorage.getItem('cart')) || [];
       let existingItem = cart.find(item => item.id === id || item.name === name);
 
       if (existingItem) {
@@ -837,8 +838,6 @@
 
       localStorage.setItem('cart', JSON.stringify(cart));
       updateCartCount();
-
-      // Visual feedback
       alert(`${name} added to cart! 🛒`);
     }
 
@@ -960,6 +959,9 @@
       .catch(function() {});
   })();
   </script>
+  
+  <!-- Location Manager Script -->
+  <script src="location_manager.js"></script>
 </body>
 
 </html>
