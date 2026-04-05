@@ -248,11 +248,11 @@
 
       const result = await res.json();
       if (result.success) {
-        alert("✅ Offer added successfully!");
+        BFCAlert.toast('Offer added successfully!', 'success');
         e.target.reset();
         loadOffers(); // refresh list
       } else {
-        alert("❌ Error: " + result.message);
+        BFCAlert.show('error', 'Error', result.message || 'Failed to add offer.');
       }
     });
 
@@ -304,14 +304,14 @@
         }).then(async (res) => {
           const result = await res.json();
           if (result.success) {
-            alert("✅ Offer updated!");
+            BFCAlert.toast('Offer updated!', 'success');
             form.reset();
             form.removeAttribute("data-edit-id");
             btn.textContent = oldBtnText;
             btn.style.background = "";
             loadOffers();
           } else {
-            alert("❌ Error: " + result.message);
+            BFCAlert.show('error', 'Update Failed', result.message || 'Could not update offer.');
           }
         });
 
@@ -319,25 +319,22 @@
       }, { once: true });
     }
 
-    // Delete offer
     async function deleteOffer(id) {
-      const confirm = window.confirm("Are you sure you want to delete this offer?");
-      if (!confirm) return;
+      const ok = await BFCAlert.confirm('Delete Offer', 'Are you sure you want to delete this offer?', {confirmText:'Yes, Delete', danger:true});
+      if (!ok) return;
 
-      const res = await fetch(`../api/delete_offer.php?id=${id}`, {
-        method: "DELETE",
-      });
+      const res = await fetch(`../api/delete_offer.php?id=${id}`, { method: "DELETE" });
       const result = await res.json();
       if (result.success) {
-        alert("Offer deleted!");
+        BFCAlert.toast('Offer deleted!', 'success');
         loadOffers();
       } else {
-        alert("Error deleting offer: " + result.message);
+        BFCAlert.show('error', 'Delete Failed', 'Error deleting offer: ' + result.message);
       }
     }
 
-    // Initial load
     loadOffers();
   </script>
+  <script src="../bfc-alerts.js"></script>
 </body>
 </html>

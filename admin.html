@@ -1,493 +1,585 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BFC Hotel Admin Panel</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #0f2a44; --secondary: #123c63; --accent: #d4af37;
-            --text-light: #f8fafc; --glass: rgba(255,255,255,0.05);
-            --glass-border: rgba(255,255,255,0.1); --shadow: 0 8px 32px rgba(0,0,0,0.3);
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, var(--secondary), var(--primary)); color: var(--text-light); min-height: 100vh; }
-        
-        .admin-layout { display: flex; height: 100vh; }
-        .sidebar { width: 260px; background: rgba(15,42,68,0.95); backdrop-filter: blur(15px); padding: 20px; border-right: 1px solid var(--glass-border); }
-        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
-        
-        .sidebar-brand { display: flex; align-items: center; gap: 15px; margin-bottom: 40px; padding: 15px; }
-        .sidebar-brand span { font-family: 'Playfair Display', serif; font-size: 1.4rem; background: linear-gradient(45deg, var(--accent), #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; }
-        
-        .nav-btn { background: transparent; border: none; width: 100%; padding: 15px 20px; text-align: left; border-radius: 12px; color: rgba(255,255,255,0.7); margin-bottom: 10px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 12px; }
-        .nav-btn:hover { background: rgba(255,255,255,0.1); color: white; transform: translateX(5px); }
-        .nav-btn.active { background: linear-gradient(45deg, var(--accent), #f1c94b); color: var(--primary); font-weight: 600; }
-        
-        .glass-card { background: var(--glass); backdrop-filter: blur(20px); border-radius: 20px; padding: 30px; border: 1px solid var(--glass-border); box-shadow: var(--shadow); margin-bottom: 30px; }
-        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--glass-border); }
-        .page-title { color: var(--accent); font-family: 'Playfair Display', serif; font-size: 2rem; }
-        
-        input, select, textarea { width: 100%; padding: 15px; margin-bottom: 20px; background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); border-radius: 12px; color: white; font-family: inherit; }
-        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(212,175,55,0.2); }
-        
-        .btn { padding: 12px 24px; border: none; border-radius: 50px; cursor: pointer; font-weight: 600; font-family: inherit; transition: all 0.3s; text-transform: uppercase; letter-spacing: 1px; }
-        .btn-add { background: linear-gradient(45deg, var(--accent), #f1c94b); color: var(--primary); width: 100%; font-size: 1.1rem; box-shadow: 0 5px 20px rgba(212,175,55,0.4); }
-        .btn:hover { transform: translateY(-2px); }
-        
-        .btn-edit { background: rgba(52,152,219,0.2); color: #3498db; border: 1px solid rgba(52,152,219,0.3); padding: 8px 15px; margin-right: 5px; }
-        .btn-delete { background: rgba(231,76,60,0.2); color: #e74c3c; border: 1px solid rgba(231,76,60,0.3); padding: 8px 15px; }
-        
-        table { width: 100%; border-collapse: collapse; background: rgba(0,0,0,0.2); border-radius: 12px; overflow: hidden; }
-        th, td { padding: 15px; text-align: left; border-bottom: 1px solid var(--glass-border); }
-        th { background: rgba(15,42,68,0.8); color: var(--accent); font-weight: 600; text-transform: uppercase; font-size: 0.85rem; }
-        tr:hover { background: rgba(255,255,255,0.05); }
-        
-        .section-view { display: none; animation: slideIn 0.4s ease; }
-        .section-view.active { display: block; }
-        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        
-        .status-select { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.1); color: white; }
-        .loading { text-align: center; padding: 40px; color: rgba(255,255,255,0.5); }
-        
-        #loginOverlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, var(--secondary), var(--primary)); display: flex; justify-content: center; align-items: center; z-index: 1000; }
-        #loginBox { background: var(--glass); backdrop-filter: blur(20px); padding: 40px; border-radius: 20px; border: 1px solid var(--glass-border); width: 90%; max-width: 400px; text-align: center; }
-        
-        @media (max-width: 768px) { 
-            .sidebar { position: fixed; left: -100%; z-index: 1000; height: 100vh; transition: 0.3s; } 
-            .sidebar.active { left: 0; } 
-            .main-content { padding: 20px; } 
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BFC Hotel – Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>(function(){var t=localStorage.getItem('bfc-theme');if(t)document.documentElement.setAttribute('data-theme',t);else if(window.matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.setAttribute('data-theme','dark');})();</script>
+  <style>
+    /* Admin-specific tokens — page-level tokens come from styles.css */
+    :root {
+      --sidebar-bg:#0F172A;
+      --sidebar-border:rgba(255,255,255,.07);
+      --topbar-bg:#FFFFFF;
+    }
+    [data-theme="dark"] { --topbar-bg:#1A1D27; }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{height:100%}
+    body{font-family:var(--font);background:var(--bg-page);color:var(--text-primary);height:100vh;overflow:hidden;display:flex;flex-direction:column;transition:background .3s,color .3s}
+    a{text-decoration:none;color:inherit}
+    ::-webkit-scrollbar{width:5px;height:5px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+
+    /* ── ADMIN LOGIN — Yellow Theme (matches main app) ── */
+    #loginOverlay {
+      position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+      z-index:9999; padding:20px;
+      background:var(--bg-page);
+      background-image:
+        radial-gradient(ellipse at 15% 50%, rgba(255,193,7,.12) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 15%, rgba(245,158,11,.08) 0%, transparent 55%);
+    }
+    .login-box {
+      background:var(--bg-card); border:1px solid var(--border-color);
+      border-radius:var(--r-xl); padding:48px 42px;
+      width:100%; max-width:420px; text-align:center;
+      box-shadow:0 20px 60px rgba(0,0,0,.10); position:relative; overflow:hidden;
+      animation:loginSlideUp .4s cubic-bezier(.34,1.2,.64,1) both;
+    }
+    .login-box::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:4px;
+      background:linear-gradient(90deg,var(--yellow),var(--yellow-dark));
+    }
+    @keyframes loginSlideUp { from{opacity:0;transform:translateY(24px) scale(.96)} to{opacity:1;transform:none} }
+    .login-logo-ring {
+      width:72px; height:72px; border-radius:50%;
+      background:var(--yellow-light,#FFF8E1); border:2px solid var(--yellow,#FFC107);
+      display:flex; align-items:center; justify-content:center;
+      margin:0 auto 16px; font-size:1.7rem;
+    }
+    .login-brand { font-size:1.7rem; font-weight:900; color:var(--text-primary); letter-spacing:-.5px; margin-bottom:4px; }
+    .login-brand span { color:var(--yellow-deeper,#D97706); }
+    .login-sub { font-size:.875rem; color:var(--text-secondary); margin-bottom:32px; }
+    .login-input {
+      width:100%; padding:13px 16px;
+      background:var(--bg-input); border:1.5px solid var(--border-color);
+      border-radius:var(--r-md); color:var(--text-primary);
+      font-size:.9rem; font-family:var(--font); outline:none;
+      transition:border-color var(--t),box-shadow var(--t); margin-bottom:14px;
+    }
+    .login-input:focus { border-color:var(--yellow); box-shadow:0 0 0 3px rgba(255,193,7,.14); }
+    .login-input::placeholder { color:var(--text-secondary); opacity:.55; }
+    .login-btn {
+      width:100%; padding:13px; background:var(--yellow); color:#111827;
+      border:none; border-radius:var(--r-pill); font-weight:800; font-size:1rem;
+      cursor:pointer; font-family:var(--font); transition:all var(--t); margin-top:4px;
+    }
+    .login-btn:hover { background:var(--yellow-dark,#F59E0B); transform:translateY(-2px); box-shadow:0 6px 20px rgba(255,193,7,.4); }
+    .login-error {
+      font-size:.82rem; color:var(--error); background:var(--error-bg);
+      padding:10px 14px; border-radius:var(--r-md); margin-top:14px;
+      display:none; border-left:3px solid var(--error); text-align:left;
+    }
+
+    /* ── LAYOUT ── */
+    .admin-layout{display:flex;height:100vh;overflow:hidden}
+
+    /* ── SIDEBAR ── */
+    .sidebar{width:240px;flex-shrink:0;background:var(--sidebar-bg);display:flex;flex-direction:column;padding:0;overflow-y:auto;border-right:1px solid var(--sidebar-border);transition:width var(--t) var(--ease)}
+    .sidebar-brand{display:flex;align-items:center;gap:12px;padding:22px 20px 18px;border-bottom:1px solid var(--sidebar-border)}
+    .brand-logo{width:38px;height:38px;border-radius:8px;background:var(--yellow);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.95rem;color:var(--black);flex-shrink:0}
+    .brand-text{font-size:1rem;font-weight:800;color:var(--white);letter-spacing:-.3px}
+    .brand-sub{font-size:.68rem;color:rgba(255,255,255,.35);margin-top:1px}
+    .sidebar-section{padding:14px 12px 8px;font-size:.65rem;font-weight:700;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:1px}
+    .nav-item{display:flex;align-items:center;gap:11px;padding:11px 16px;margin:2px 8px;border-radius:var(--r-md);color:rgba(255,255,255,.5);cursor:pointer;transition:all var(--t);border:none;background:none;width:calc(100% - 16px);text-align:left;font-family:var(--font);font-size:.875rem;font-weight:500}
+    .nav-item i{width:18px;text-align:center;font-size:.95rem}
+    .nav-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.85)}
+    .nav-item.active{background:rgba(255,193,7,.15);color:var(--yellow);font-weight:700}
+    .nav-item.active i{color:var(--yellow)}
+    .sidebar-bottom{margin-top:auto;padding:12px 8px}
+    .logout-btn{display:flex;align-items:center;gap:11px;padding:11px 16px;border-radius:var(--r-md);color:rgba(239,68,68,.7);cursor:pointer;transition:all var(--t);border:none;background:none;width:100%;text-align:left;font-family:var(--font);font-size:.875rem;font-weight:500}
+    .logout-btn:hover{background:rgba(239,68,68,.1);color:#ef4444}
+
+    /* ── MAIN CONTENT ── */
+    .main-content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+    .top-bar{height:64px;background:var(--topbar-bg);border-bottom:1px solid var(--border-color);display:flex;align-items:center;justify-content:space-between;padding:0 28px;flex-shrink:0;box-shadow:var(--shadow-sm);transition:background .3s}
+    .top-bar-left{display:flex;align-items:center;gap:12px}
+    .mobile-toggle{display:none;background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--black);padding:6px}
+    .page-title{font-size:1.2rem;font-weight:800;color:var(--black);letter-spacing:-.3px}
+    .top-bar-right{display:flex;align-items:center;gap:14px}
+    .admin-badge{display:flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid var(--border-color);border-radius:var(--r-pill);font-size:.82rem;font-weight:600;color:var(--text-secondary)}
+    .admin-avatar{width:26px;height:26px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.7rem;color:var(--black)}
+    .refresh-btn{padding:8px 14px;background:var(--grey-100);border:none;border-radius:var(--r-md);font-size:.78rem;font-weight:600;cursor:pointer;font-family:var(--font);color:var(--text-secondary);display:flex;align-items:center;gap:6px;transition:all var(--t)}
+    .refresh-btn:hover{background:var(--yellow-light);color:var(--yellow-deeper)}
+    .admin-theme-toggle{width:34px;height:34px;border-radius:50%;background:var(--grey-100);border:1.5px solid var(--border-color);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:.85rem;transition:all var(--t)}
+    .admin-theme-toggle:hover{background:var(--yellow-light);border-color:var(--yellow);color:var(--yellow-deeper);transform:rotate(20deg)}
+
+    .content-area{flex:1;overflow-y:auto;padding:24px 28px}
+    .section-view{display:none}
+    .section-view.active{display:block;animation:fadeSlide .3s ease}
+    @keyframes fadeSlide{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+    /* ── STAT CARDS ── */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+    .stat-card{background:var(--white);border:1px solid var(--grey-100);border-radius:var(--r-lg);padding:20px;display:flex;align-items:center;gap:14px}
+    .stat-icon{width:44px;height:44px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0}
+    .stat-value{font-size:1.5rem;font-weight:900;color:var(--black);line-height:1}
+    .stat-label{font-size:.72rem;color:var(--grey-500);margin-top:3px;font-weight:500}
+
+    /* ── GLASS CARD ── */
+    .glass-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--r-xl);padding:24px;margin-bottom:24px;box-shadow:var(--shadow-sm);transition:background .3s,border-color .3s}
+    .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .card-title{font-size:1rem;font-weight:800;color:var(--black);display:flex;align-items:center;gap:9px}
+    .card-title i{color:var(--yellow-deeper)}
+
+    /* ── TABLE ── */
+    .table-wrap{overflow-x:auto;border-radius:var(--r-lg);border:1px solid var(--border-color)}
+    table{width:100%;border-collapse:collapse;font-size:.83rem}
+    th{background:var(--grey-50);padding:11px 14px;text-align:left;font-weight:700;color:var(--text-secondary);text-transform:uppercase;font-size:.7rem;letter-spacing:.5px;border-bottom:1px solid var(--border-color);white-space:nowrap}
+    td{padding:12px 14px;border-bottom:1px solid var(--grey-50);color:var(--text-secondary);vertical-align:middle}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:var(--grey-50)}
+
+    /* STATUS BADGES */
+    .status-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:var(--r-pill);font-size:.7rem;font-weight:700}
+    .status-received{background:#EFF6FF;color:#1D4ED8}
+    .status-preparing{background:#FEF3C7;color:#92400E}
+    .status-ready{background:#ECFDF5;color:#065F46}
+    .status-out-for-delivery{background:#F0FDF4;color:#14532D}
+    .status-delivered{background:var(--success-bg);color:var(--success)}
+
+    /* STATUS SELECT */
+    .status-select{padding:7px 12px;border:1.5px solid var(--border-color);border-radius:var(--r-md);font-size:.78rem;font-family:var(--font);color:var(--text-primary);background:var(--bg-card);cursor:pointer;outline:none;transition:border-color var(--t)}
+    .status-select:focus{border-color:var(--yellow)}
+
+    /* ORDER FILTER PILLS */
+    .filter-pills{display:flex;gap:6px;flex-wrap:wrap}
+    .filter-pill{padding:7px 14px;border:1.5px solid var(--border-color);border-radius:var(--r-pill);font-size:.78rem;font-weight:600;cursor:pointer;background:var(--bg-card);color:var(--text-secondary);transition:all var(--t);font-family:var(--font)}
+    .filter-pill:hover{border-color:var(--yellow);color:var(--yellow-deeper)}
+    .filter-pill.active{background:var(--yellow);border-color:var(--yellow);color:var(--black)}
+
+    /* MENU MANAGEMENT */
+    .menu-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+    .form-group{margin-bottom:16px}
+    .form-label{display:block;font-weight:600;font-size:.8rem;color:var(--grey-700);margin-bottom:6px}
+    .form-input{width:100%;padding:11px 14px;border:1.5px solid var(--border-color);border-radius:var(--r-md);font-size:.85rem;color:var(--text-primary);background:var(--bg-input);outline:none;font-family:var(--font);transition:border-color var(--t)}
+    .form-input:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(255,193,7,.12)}
+    .form-select{width:100%;padding:11px 14px;border:1.5px solid var(--border-color);border-radius:var(--r-md);font-size:.85rem;color:var(--text-primary);background:var(--bg-input);font-family:var(--font);outline:none;cursor:pointer;transition:border-color var(--t)}
+    .form-select:focus{border-color:var(--yellow)}
+    .form-textarea{width:100%;padding:11px 14px;border:1.5px solid var(--border-color);border-radius:var(--r-md);font-size:.85rem;color:var(--text-primary);background:var(--bg-input);outline:none;font-family:var(--font);resize:vertical;min-height:80px;transition:border-color var(--t)}
+    .form-textarea:focus{border-color:var(--yellow)}
+
+    .save-btn{width:100%;padding:12px;background:var(--yellow);color:var(--black);border:none;border-radius:var(--r-pill);font-weight:800;font-size:.9rem;cursor:pointer;font-family:var(--font);transition:all var(--t);display:flex;align-items:center;justify-content:center;gap:8px}
+    .save-btn:hover{background:var(--yellow-dark);color:#fff;transform:translateY(-2px)}
+    .btn-edit{background:var(--grey-100);color:var(--grey-700);border:none;padding:6px 12px;border-radius:var(--r-sm);cursor:pointer;font-size:.75rem;font-weight:600;font-family:var(--font);transition:all var(--t)}
+    .btn-edit:hover{background:var(--yellow-light);color:var(--yellow-deeper)}
+    .btn-del{background:var(--error-bg);color:var(--error);border:none;padding:6px 12px;border-radius:var(--r-sm);cursor:pointer;font-size:.75rem;font-weight:600;font-family:var(--font);transition:all var(--t)}
+    .btn-del:hover{background:var(--error);color:#fff}
+    .btn-toggle{background:var(--grey-100);color:var(--grey-700);border:none;padding:5px 10px;border-radius:var(--r-sm);cursor:pointer;font-size:.7rem;font-weight:600;font-family:var(--font);transition:all var(--t)}
+    .btn-toggle.on{background:var(--success-bg);color:var(--success)}
+    .btn-toggle:hover{opacity:.85}
+
+    /* FOOD THUMB */
+    .food-thumb{width:44px;height:44px;border-radius:var(--r-sm);object-fit:cover}
+
+    /* OFFER CARDS */
+    .offer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+    .offer-card-admin{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--r-lg);padding:18px;transition:all var(--t)}
+    .offer-card-admin:hover{box-shadow:var(--shadow-md)}
+    .offer-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+    .offer-discount-badge{background:var(--yellow);color:var(--black);font-weight:900;font-size:1.1rem;padding:4px 12px;border-radius:var(--r-sm)}
+    .offer-title-txt{font-size:.9rem;font-weight:700;color:var(--black);margin-bottom:3px}
+    .offer-desc-txt{font-size:.75rem;color:var(--grey-500);line-height:1.5}
+    .offer-footer{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--grey-100)}
+    .offer-period{font-size:.72rem;color:var(--grey-500)}
+    .active-dot{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700}
+    .active-dot::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+    .dot-active{color:var(--success)}
+    .dot-inactive{color:var(--error)}
+
+    /* LOADING */
+    .loading-row{text-align:center;padding:40px;color:var(--grey-500);font-size:.85rem}
+
+    @media(max-width:900px){ .stats-row{grid-template-columns:1fr 1fr} .menu-layout{grid-template-columns:1fr} }
+    @media(max-width:768px){
+      .sidebar{position:fixed;left:-100%;top:0;height:100vh;z-index:500;transition:left var(--t) var(--ease)}
+      .sidebar.open{left:0}
+      .mobile-toggle{display:flex}
+      .content-area{padding:16px}
+      .stats-row{grid-template-columns:1fr 1fr;gap:10px}
+    }
+    @media(max-width:500px){ .stats-row{grid-template-columns:1fr} }
+  </style>
 </head>
 <body>
 
-    <!-- LOGIN OVERLAY -->
-    <div id="loginOverlay">
-        <div id="loginBox">
-            <h2 style="color: var(--accent); margin-bottom: 30px; font-family: 'Playfair Display', serif;">Admin Login</h2>
-            <input type="text" id="username" placeholder="👤 Username" style="margin-bottom: 20px;">
-            <input type="password" id="password" placeholder="🔒 Password">
-            <button class="btn" onclick="login()" style="width: 100%; margin-top: 20px; background: linear-gradient(45deg, var(--accent), #f1c94b);">Login</button>
+<!-- LOGIN OVERLAY -->
+<div id="loginOverlay">
+  <div class="login-box">
+    <div class="login-logo-ring">🍴</div>
+    <div class="login-brand">BFC <span>Admin</span></div>
+    <div class="login-sub">Sign in to manage your restaurant</div>
+    <input type="text"     id="adminUser" class="login-input" placeholder="Username" autocomplete="off">
+    <input type="password" id="adminPass" class="login-input" placeholder="Password">
+    <button class="login-btn" onclick="doLogin()">Sign In &nbsp;<i class="fa-solid fa-arrow-right"></i></button>
+    <div class="login-error" id="loginError">Invalid credentials. Please try again.</div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" style="display:none">
+  <div class="admin-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">BFC</div>
+        <div>
+          <div class="brand-text">BFC Hotel</div>
+          <div class="brand-sub">Admin Panel</div>
         </div>
-    </div>
+      </div>
+      <div class="sidebar-section">Main</div>
+      <button class="nav-item active" onclick="switchTab('orders',this)"><i class="fa-solid fa-bag-shopping"></i> Live Orders</button>
+      <button class="nav-item" onclick="switchTab('menu',this)"><i class="fa-solid fa-utensils"></i> Menu Management</button>
+      <button class="nav-item" onclick="switchTab('offers',this)"><i class="fa-solid fa-tag"></i> Offers</button>
+      <div class="sidebar-section">Site</div>
+      <a href="index.html" class="nav-item"><i class="fa-solid fa-globe"></i> View Website</a>
+      <div class="sidebar-bottom">
+        <button class="logout-btn" onclick="doLogout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </aside>
 
-    <!-- ADMIN PANEL -->
-    <div id="adminPanel" style="display: none;">
-        <div class="admin-layout">
-            <!-- SIDEBAR -->
-            <aside class="sidebar" id="sidebar">
-                <div class="sidebar-brand">
-                    <div style="width: 45px; height: 45px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--primary);">BFC</div>
-                    <span>Admin Panel</span>
-                </div>
-                <button class="nav-btn active" onclick="switchTab('orders')"><i style="font-size: 1.2em;">🛒</i> Live Orders</button>
-                <button class="nav-btn" onclick="switchTab('menu')"><i style="font-size: 1.2em;">📝</i> Menu Management</button>
-                <button class="nav-btn" onclick="switchTab('offers')"><i style="font-size: 1.2em;">🎁</i> Offer Management</button>
-                <button class="nav-btn" onclick="logout()" style="margin-top: auto; background: rgba(231,76,60,0.2); border: 1px solid rgba(231,76,60,0.3); color: #e74c3c;"><i style="font-size: 1.2em;">🚪</i> Logout</button>
-            </aside>
-
-            <!-- MAIN CONTENT -->
-            <main class="main-content">
-                <div class="top-header">
-                    <button class="menu-toggle" onclick="toggleSidebar()" style="display: none; background: none; border: none; font-size: 1.5rem; color: var(--accent); cursor: pointer;">☰</button>
-                    <h1 class="page-title" id="pageTitle">Live Orders</h1>
-                    <div style="color: rgba(255,255,255,0.8);">Welcome, Admin 👋</div>
-                </div>
-
-                <!-- ORDERS SECTION -->
-                <div id="section-orders" class="section-view active">
-                    <div class="glass-card">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
-                            <h2 style="margin: 0; color: var(--accent);">📦 Live Orders</h2>
-                            <select id="orderFilter" class="status-select" onchange="loadOrders()" style="width: auto;">
-                                <option value="">All Orders</option>
-                                <option value="received">Received</option>
-                                <option value="preparing">Preparing</option>
-                                <option value="ready">Ready</option>
-                                <option value="out-for-delivery">Out for Delivery</option>
-                                <option value="delivered">Delivered</option>
-                            </select>
-                        </div>
-                        <div class="table-wrapper">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>ID</th><th>Order #</th><th>Customer</th><th>Phone</th>
-                                        <th>Total</th><th>Payment</th><th>Status</th><th>Time</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="orderTableBody"><tr><td colspan="8" class="loading">Loading orders...</td></tr></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- MENU SECTION -->
-                <div id="section-menu" class="section-view">
-                    <div class="glass-card">
-                        <h2 style="margin-bottom: 25px; color: var(--accent);">🍽️ Menu Management</h2>
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
-                            <!-- ADD/EDIT FORM -->
-                            <div>
-                                <h3 style="color: var(--accent);">Add/Update Item</h3>
-                                <input type="hidden" id="menuId">
-                                <input type="text" id="dishName" placeholder="Dish Name">
-                                <input type="number" id="price" step="0.01" placeholder="Price (₹)">
-                                <select id="type">
-                                    <option value="veg">🥬 Veg</option>
-                                    <option value="nonveg">🍗 Non-Veg</option>
-                                </select>
-                                <textarea id="description" rows="3" placeholder="Description"></textarea>
-                                <input type="file" id="image" accept="image/*">
-                                <button class="btn btn-add" onclick="saveMenu()">💾 Save Menu Item</button>
-                            </div>
-                            <!-- MENU LIST -->
-                            <div>
-                                <h3 style="color: var(--accent);">Menu Items</h3>
-                                <div class="table-wrapper" style="max-height: 400px; overflow-y: auto;">
-                                    <table>
-                                        <thead><tr><th>Name</th><th>Price</th><th>Type</th><th>Actions</th></tr></thead>
-                                        <tbody id="menuTableBody"><tr><td colspan="4" class="loading">Loading menu...</td></tr></tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- OFFERS SECTION -->
-                <div id="section-offers" class="section-view">
-                    <div class="glass-card">
-                        <h2 style="margin-bottom: 25px; color: var(--accent);">🎁 Offer Management</h2>
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
-                            <!-- ADD/EDIT FORM -->
-                            <div>
-                                <h3 style="color: var(--accent);">Add/Update Offer</h3>
-                                <input type="hidden" id="offerId">
-                                <input type="text" id="offerTitle" placeholder="Offer Title (e.g. Weekend Special)">
-                                <input type="number" id="offerDiscount" placeholder="Discount % (e.g. 25)" min="1" max="100">
-                                <input type="text" id="offerImage" placeholder="Image path (e.g. images/offer1.jpg)">
-                                <label style="color:rgba(255,255,255,0.6);font-size:0.85rem;margin-bottom:5px;display:block;">Start Date</label>
-                                <input type="date" id="offerStart">
-                                <label style="color:rgba(255,255,255,0.6);font-size:0.85rem;margin-bottom:5px;display:block;">End Date</label>
-                                <input type="date" id="offerEnd">
-                                <select id="offerStatus">
-                                    <option value="1">✅ Active</option>
-                                    <option value="0">⏸️ Inactive</option>
-                                </select>
-                                <textarea id="offerDescription" rows="3" placeholder="Offer description (e.g. Use code WELCOME25)"></textarea>
-                                <button class="btn btn-add" onclick="saveOffer()">💾 Save Offer</button>
-                            </div>
-                            <!-- OFFER LIST -->
-                            <div>
-                                <h3 style="color: var(--accent);">All Offers</h3>
-                                <div style="max-height:400px;overflow-y:auto;">
-                                    <table>
-                                        <thead>
-                                            <tr>
-                                                <th>Title</th>
-                                                <th>Discount</th>
-                                                <th>Image</th>
-                                                <th>Status</th>
-                                                <th>Period</th>
-                                                <th>Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="offerTableBody">
-                                            <tr><td colspan="6" class="loading">Loading offers...</td></tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </main>
+    <!-- MAIN -->
+    <div class="main-content">
+      <!-- TOP BAR -->
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fa-solid fa-bars"></i></button>
+          <div class="page-title" id="pageTitle">Live Orders</div>
         </div>
-    </div>
+        <div class="top-bar-right">
+          <button class="refresh-btn" onclick="refreshCurrent()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+          <button class="admin-theme-toggle" id="adminThemeBtn" onclick="toggleAdminTheme()" title="Toggle dark mode">
+            <i class="fa-solid fa-moon" id="adminThemeIcon"></i>
+          </button>
+          <div class="admin-badge"><div class="admin-avatar">A</div> Admin</div>
+        </div>
+      </div>
 
-    <script>
-        // Login System
-        function login() {
-            const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
-            if (username === 'admin' && password === 'admin123') {
-                sessionStorage.setItem('adminLoggedIn', 'true');
-                document.getElementById('loginOverlay').style.display = 'none';
-                document.getElementById('adminPanel').style.display = 'block';
-                loadOrders();
-                loadMenu();
-                loadOffers();
-            } else {
-                alert('❌ Invalid credentials! Use: admin / admin123');
-            }
-        }
+      <!-- CONTENT AREA -->
+      <div class="content-area">
 
-        // Navigation
-        function switchTab(tab) {
-            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-            document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
-            document.querySelectorAll('.section-view').forEach(s => s.classList.remove('active'));
-            document.getElementById(`section-${tab}`).classList.add('active');
-            
-            if(tab === 'orders') document.getElementById('pageTitle').textContent = 'Live Orders';
-            if(tab === 'menu') document.getElementById('pageTitle').textContent = 'Menu Management';
-            if(tab === 'offers') document.getElementById('pageTitle').textContent = 'Offer Management';
-            
-            if (tab === 'orders') loadOrders();
-            if (tab === 'menu') loadMenu();
-            if (tab === 'offers') loadOffers();
-        }
+        <!-- ── ORDERS SECTION ── -->
+        <div id="section-orders" class="section-view active">
+          <!-- STAT CARDS -->
+          <div class="stats-row" id="orderStats">
+            <div class="stat-card"><div class="stat-icon" style="background:#EFF6FF;color:#1D4ED8"><i class="fa-solid fa-inbox"></i></div><div><div class="stat-value" id="stat-received">–</div><div class="stat-label">Received</div></div></div>
+            <div class="stat-card"><div class="stat-icon" style="background:#FEF3C7;color:#92400E"><i class="fa-solid fa-fire-burner"></i></div><div><div class="stat-value" id="stat-preparing">–</div><div class="stat-label">Preparing</div></div></div>
+            <div class="stat-card"><div class="stat-icon" style="background:#F0FDF4;color:#14532D"><i class="fa-solid fa-motorcycle"></i></div><div><div class="stat-value" id="stat-out">–</div><div class="stat-label">Out for Delivery</div></div></div>
+            <div class="stat-card"><div class="stat-icon" style="background:var(--success-bg);color:var(--success)"><i class="fa-solid fa-circle-check"></i></div><div><div class="stat-value" id="stat-delivered">–</div><div class="stat-label">Delivered</div></div></div>
+          </div>
 
-        // Toggle Mobile Sidebar
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('active');
-        }
+          <div class="glass-card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-list-check"></i> All Orders</div>
+              <div class="filter-pills">
+                <button class="filter-pill active" onclick="setOrderFilter('',this)">All</button>
+                <button class="filter-pill" onclick="setOrderFilter('received',this)">Received</button>
+                <button class="filter-pill" onclick="setOrderFilter('preparing',this)">Preparing</button>
+                <button class="filter-pill" onclick="setOrderFilter('ready',this)">Ready</button>
+                <button class="filter-pill" onclick="setOrderFilter('out-for-delivery',this)">Out for Delivery</button>
+                <button class="filter-pill" onclick="setOrderFilter('delivered',this)">Delivered</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>Order ID</th><th>Customer</th><th>Phone</th><th>Total</th><th>Payment</th><th>Status</th><th>Time</th></tr></thead>
+                <tbody id="orderTableBody"><tr><td colspan="8" class="loading-row"><i class="fa-solid fa-spinner fa-spin"></i> Loading orders…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
 
-        // Logout
-        function logout() {
-            sessionStorage.removeItem('adminLoggedIn');
-            document.getElementById('adminPanel').style.display = 'none';
-            document.getElementById('loginOverlay').style.display = 'flex';
-            document.getElementById('username').value = '';
-            document.getElementById('password').value = '';
-        }
+        <!-- ── MENU SECTION ── -->
+        <div id="section-menu" class="section-view">
+          <div class="menu-layout">
+            <!-- FORM -->
+            <div class="glass-card" style="margin-bottom:0">
+              <div class="card-title" style="margin-bottom:20px"><i class="fa-solid fa-plus-circle"></i> <span id="menuFormTitle">Add Menu Item</span></div>
+              <input type="hidden" id="menuId">
+              <div class="form-group"><label class="form-label">Dish Name *</label><input type="text" id="dishName" class="form-input" placeholder="e.g. Chicken Biryani"></div>
+              <div class="form-group"><label class="form-label">Price (₹) *</label><input type="number" id="dishPrice" class="form-input" placeholder="0.00" step="0.01"></div>
+              <div class="form-group"><label class="form-label">Type *</label>
+                <select id="dishType" class="form-select">
+                  <option value="veg">🥬 Vegetarian</option>
+                  <option value="nonveg">🍗 Non-Vegetarian</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label">Category</label>
+                <select id="dishCategory" class="form-select">
+                  <option value="starters">Starters</option>
+                  <option value="shawarma">Shawarma</option>
+                  <option value="fried rice">Fried Rice</option>
+                  <option value="noodles">Noodles</option>
+                  <option value="extras">Extras</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label">Description</label><textarea id="dishDesc" class="form-textarea" placeholder="Short description…"></textarea></div>
+              <div class="form-group"><label class="form-label">Image</label><input type="file" id="dishImage" class="form-input" accept="image/*"></div>
+              <button class="save-btn" onclick="saveMenu()"><i class="fa-solid fa-floppy-disk"></i> Save Item</button>
+              <button style="width:100%;padding:10px;background:none;border:1px solid var(--grey-200);border-radius:var(--r-pill);font-size:.82rem;color:var(--grey-500);cursor:pointer;margin-top:10px;font-family:var(--font)" onclick="resetMenuForm()">Clear Form</button>
+            </div>
 
-        // Load Orders
-        function loadOrders() {
-            const filter = document.getElementById('orderFilter').value;
-            document.getElementById('orderTableBody').innerHTML = '<tr><td colspan="8" class="loading">🔄 Loading orders...</td></tr>';
-            
-            fetch(`order_fetch.php?status=${encodeURIComponent(filter)}`)
-                .then(res => res.json())
-                .then(data => {
-                    let html = '';
-                    if (!data.length) {
-                        html = '<tr><td colspan="8" style="text-align:center;padding:40px;color:#ccc;">📭 No orders found</td></tr>';
-                    } else {
-                        data.forEach(order => {
-                            html += `
-                                <tr>
-                                    <td>${order.id}</td>
-                                    <td><strong>${order.order_id}</strong></td>
-                                    <td>${order.customer_name || 'N/A'}</td>
-                                    <td>${order.phone || 'N/A'}</td>
-                                    <td><strong>₹${parseFloat(order.total_amount || 0).toLocaleString()}</strong></td>
-                                    <td>${order.payment_method?.toUpperCase()}</td>
-                                    <td>
-                                        <select class="status-select" onchange="updateOrderStatus(${order.id}, this.value)">
-                                            <option value="received" ${order.status === 'received' ? 'selected' : ''}>📥 Received</option>
-                                            <option value="preparing" ${order.status === 'preparing' ? 'selected' : ''}>🔥 Preparing</option>
-                                            <option value="ready" ${order.status === 'ready' ? 'selected' : ''}>✅ Ready</option>
-                                            <option value="out-for-delivery" ${order.status === 'out-for-delivery' ? 'selected' : ''}>🚚 Out for Delivery</option>
-                                            <option value="delivered" ${order.status === 'delivered' ? 'selected' : ''}>🎉 Delivered</option>
-                                        </select>
-                                    </td>
-                                    <td>${new Date(order.created_at).toLocaleString('en-IN')}</td>
-                                </tr>`;
-                        });
-                    }
-                    document.getElementById('orderTableBody').innerHTML = html;
-                })
-                .catch(() => {
-                    document.getElementById('orderTableBody').innerHTML = '<tr><td colspan="8" style="color:#ff6b6b;">❌ Error loading orders. Check PHP files.</td></tr>';
-                });
-        }
+            <!-- LIST -->
+            <div class="glass-card" style="margin-bottom:0">
+              <div class="card-title" style="margin-bottom:20px"><i class="fa-solid fa-list"></i> Menu Items</div>
+              <div class="table-wrap" style="max-height:520px;overflow-y:auto">
+                <table>
+                  <thead><tr><th>Image</th><th>Name</th><th>Price</th><th>Type</th><th>Actions</th></tr></thead>
+                  <tbody id="menuTableBody"><tr><td colspan="5" class="loading-row"><i class="fa-solid fa-spinner fa-spin"></i> Loading…</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
 
-        // Update Order Status
-        function updateOrderStatus(id, status) {
-            fetch(`order_update.php?id=${id}&status=${encodeURIComponent(status)}`)
-                .then(res => res.json())
-                .then(data => alert(data.message || '✅ Status updated!'))
-                .catch(() => alert('❌ Update failed'));
-        }
+        <!-- ── OFFERS SECTION ── -->
+        <div id="section-offers" class="section-view">
+          <div class="menu-layout">
+            <!-- FORM -->
+            <div class="glass-card" style="margin-bottom:0">
+              <div class="card-title" style="margin-bottom:20px"><i class="fa-solid fa-tag"></i> <span id="offerFormTitle">Add Offer</span></div>
+              <input type="hidden" id="offerId">
+              <div class="form-group"><label class="form-label">Title *</label><input type="text" id="offerTitle" class="form-input" placeholder="e.g. Weekend Special"></div>
+              <div class="form-group"><label class="form-label">Discount %</label><input type="number" id="offerDiscount" class="form-input" placeholder="e.g. 25" min="1" max="100"></div>
+              <div class="form-group"><label class="form-label">Image Path</label><input type="text" id="offerImage" class="form-input" placeholder="images/offer.jpg"></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div class="form-group"><label class="form-label">Start Date</label><input type="date" id="offerStart" class="form-input"></div>
+                <div class="form-group"><label class="form-label">End Date</label><input type="date" id="offerEnd" class="form-input"></div>
+              </div>
+              <div class="form-group"><label class="form-label">Status</label>
+                <select id="offerStatus" class="form-select">
+                  <option value="1">✅ Active</option>
+                  <option value="0">⏸️ Inactive</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label">Description</label><textarea id="offerDesc" class="form-textarea" placeholder="Offer details…"></textarea></div>
+              <button class="save-btn" onclick="saveOffer()"><i class="fa-solid fa-floppy-disk"></i> Save Offer</button>
+              <button style="width:100%;padding:10px;background:none;border:1px solid var(--grey-200);border-radius:var(--r-pill);font-size:.82rem;color:var(--grey-500);cursor:pointer;margin-top:10px;font-family:var(--font)" onclick="resetOfferForm()">Clear Form</button>
+            </div>
 
-        // Load Menu
-        function loadMenu() {
-            document.getElementById('menuTableBody').innerHTML = '<tr><td colspan="4" class="loading">🔄 Loading menu...</td></tr>';
-            fetch('menu_fetch.php')
-                .then(res => res.json())
-                .then(data => {
-                    let html = data.length ? 
-                        data.map(item => `
-                            <tr>
-                                <td>${item.name}</td>
-                                <td>₹${parseFloat(item.price).toLocaleString()}</td>
-                                <td>${item.type}</td>
-                                <td>
-                                    <button class="btn btn-edit" onclick="editMenu(${JSON.stringify(item)})">✏️ Edit</button>
-                                    <button class="btn btn-delete" onclick="deleteMenu(${item.id})">🗑️ Delete</button>
-                                </td>
-                            </tr>`).join('') : 
-                        '<tr><td colspan="4" style="text-align:center;">No menu items. Add first!</td></tr>';
-                    document.getElementById('menuTableBody').innerHTML = html;
-                })
-                .catch(() => {
-                    document.getElementById('menuTableBody').innerHTML = '<tr><td colspan="4">❌ Menu load error</td></tr>';
-                });
-        }
+            <!-- OFFER LIST -->
+            <div>
+              <div class="offer-grid" id="offerGrid">
+                <div class="glass-card loading-row"><i class="fa-solid fa-spinner fa-spin"></i> Loading offers…</div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-        // Edit Menu
-        function editMenu(item) {
-            document.getElementById('menuId').value = item.id || '';
-            document.getElementById('dishName').value = item.name || '';
-            document.getElementById('price').value = item.price || '';
-            document.getElementById('type').value = item.type || 'veg';
-            document.getElementById('description').value = item.description || '';
-        }
+      </div><!-- /content-area -->
+    </div><!-- /main-content -->
+  </div><!-- /admin-layout -->
+</div><!-- /adminPanel -->
 
-        // Save Menu
-        function saveMenu() {
-            const formData = new FormData();
-            formData.append('id', document.getElementById('menuId').value);
-            formData.append('name', document.getElementById('dishName').value);
-            formData.append('price', document.getElementById('price').value);
-            formData.append('type', document.getElementById('type').value);
-            formData.append('description', document.getElementById('description').value);
-            const file = document.getElementById('image').files[0];
-            if (file) formData.append('image', file);
+<script>
+// ── AUTH ──
+function doLogin(){
+  const u=document.getElementById('adminUser').value, p=document.getElementById('adminPass').value;
+  const err=document.getElementById('loginError');
+  if(u==='admin'&&p==='admin123'){
+    sessionStorage.setItem('adminLoggedIn','true');
+    document.getElementById('loginOverlay').style.display='none';
+    document.getElementById('adminPanel').style.display='block';
+    loadOrders(); loadMenu(); loadOffers();
+    err.style.display='none';
+  } else { err.style.display='block'; }
+}
+function doLogout(){
+  sessionStorage.removeItem('adminLoggedIn');
+  document.getElementById('adminPanel').style.display='none';
+  document.getElementById('loginOverlay').style.display='flex';
+  document.getElementById('adminUser').value='';
+  document.getElementById('adminPass').value='';
+}
+document.addEventListener('keypress',e=>{ if(e.key==='Enter'&&document.getElementById('loginOverlay').style.display!=='none') doLogin(); });
+if(sessionStorage.getItem('adminLoggedIn')){ document.getElementById('loginOverlay').style.display='none'; document.getElementById('adminPanel').style.display='block'; loadOrders(); loadMenu(); loadOffers(); }
 
-            fetch('menu_save.php', { method: 'POST', body: formData })
-                .then(res => res.json())
-                .then(data => {
-                    alert(data.message);
-                    loadMenu();
-                    document.getElementById('menuId').value = '';
-                    document.getElementById('dishName').value = '';
-                    document.getElementById('price').value = '';
-                    document.getElementById('description').value = '';
-                    document.getElementById('image').value = '';
-                });
-        }
+// ── NAVIGATION ──
+let currentTab='orders';
+function switchTab(tab, btn){
+  currentTab=tab;
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('.section-view').forEach(s=>s.classList.remove('active'));
+  document.getElementById('section-'+tab).classList.add('active');
+  const titles={orders:'Live Orders',menu:'Menu Management',offers:'Offer Management'};
+  document.getElementById('pageTitle').textContent=titles[tab]||tab;
+  if(tab==='orders') loadOrders();
+  if(tab==='menu') loadMenu();
+  if(tab==='offers') loadOffers();
+}
+function refreshCurrent(){ if(currentTab==='orders')loadOrders(); if(currentTab==='menu')loadMenu(); if(currentTab==='offers')loadOffers(); }
 
-        function deleteMenu(id) {
-            if (confirm('Delete this menu item?')) {
-                fetch(`menu_delete.php?id=${id}`)
-                    .then(res => res.json())
-                    .then(data => {
-                        alert(data.message);
-                        loadMenu();
-                    });
-            }
-        }
+// ── ORDERS ──
+let orderFilter='';
+function setOrderFilter(f,btn){ orderFilter=f; document.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); loadOrders(); }
 
-        // Load Offers
-        function loadOffers() {
-            document.getElementById('offerTableBody').innerHTML = '<tr><td colspan="6" class="loading">🔄 Loading offers...</td></tr>';
-            fetch('offer_fetch.php')
-                .then(res => res.json())
-                .then(data => {
-                    if (data.error) {
-                        document.getElementById('offerTableBody').innerHTML = `<tr><td colspan="6" style="color:#ff6b6b;">❌ ${data.error}</td></tr>`;
-                        return;
-                    }
-                    let html = '';
-                    if (!data.length) {
-                        html = '<tr><td colspan="6" style="text-align:center;padding:40px;color:#ccc;">📭 No offers found. Add first!</td></tr>';
-                    } else {
-                        data.forEach(offer => {
-                            const statusBadge = offer.is_active == 1 ? '<span style="color:#4ade80;">✅ Active</span>' : '<span style="color:#f87171;">⏸️ Inactive</span>';
-                            const period = `${offer.start_date || '—'} → ${offer.end_date || '—'}`;
-                            const safeOffer = JSON.stringify(offer).replace(/'/g, "\\'");
-                            html += `
-                                <tr>
-                                    <td><strong>${offer.title}</strong><br><small style="color:rgba(255,255,255,0.5);">${offer.description || ''}</small></td>
-                                    <td>${offer.discount_percentage ? offer.discount_percentage + '%' : '—'}</td>
-                                    <td style="font-size:0.8rem;">${offer.image || '—'}</td>
-                                    <td>${statusBadge}</td>
-                                    <td style="font-size:0.8rem">${period}</td>
-                                    <td>
-                                        <button class="btn btn-edit" onclick='editOffer(${JSON.stringify(offer)})'>✏️ Edit</button>
-                                        <button class="btn btn-delete" onclick="deleteOffer(${offer.id})">🗑️ Delete</button>
-                                    </td>
-                                </tr>`;
-                        });
-                    }
-                    document.getElementById('offerTableBody').innerHTML = html;
-                })
-                .catch(err => {
-                    document.getElementById('offerTableBody').innerHTML = '<tr><td colspan="6" style="color:#ff6b6b;">❌ Error loading offers. Check offer_fetch.php</td></tr>';
-                });
-        }
+function loadOrders(){
+  document.getElementById('orderTableBody').innerHTML='<tr><td colspan="8" class="loading-row"><i class="fa-solid fa-spinner fa-spin"></i> Loading orders…</td></tr>';
+  fetch('order_fetch.php?status='+encodeURIComponent(orderFilter)).then(r=>r.json()).then(data=>{
+    // Update stat counts
+    ['received','preparing','out-for-delivery','delivered'].forEach(s=>{ const el=document.getElementById('stat-'+s.replace('out-for-delivery','out')); if(el) el.textContent=data.filter?data.filter(o=>o.status===s).length:'–'; });
 
-        // Edit Offer — populate form
-        function editOffer(offer) {
-            document.getElementById('offerId').value = offer.id || '';
-            document.getElementById('offerTitle').value = offer.title || '';
-            document.getElementById('offerDiscount').value = offer.discount_percentage || '';
-            document.getElementById('offerImage').value = offer.image || '';
-            document.getElementById('offerStart').value = offer.start_date || '';
-            document.getElementById('offerEnd').value = offer.end_date || '';
-            document.getElementById('offerStatus').value = offer.is_active != null ? String(offer.is_active) : '1';
-            document.getElementById('offerDescription').value = offer.description || '';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+    let html='';
+    if(!data.length){ html='<tr><td colspan="8" class="loading-row" style="color:var(--grey-400)">No orders found.</td></tr>'; }
+    else { data.forEach(o=>{
+      const statusClass='status-'+(o.status??'received').replace(/ /g,'-');
+      const statusLabel=(o.status??'received').replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+      html+=`<tr>
+        <td style="font-weight:700;color:var(--grey-500)">${o.id}</td>
+        <td style="font-weight:700">${o.order_id}</td>
+        <td>${o.customer_name||'—'}</td>
+        <td>${o.phone||'—'}</td>
+        <td style="font-weight:700">₹${parseFloat(o.total_amount||0).toLocaleString()}</td>
+        <td><span style="text-transform:uppercase;font-size:.72rem;font-weight:700">${(o.payment_method||'').toUpperCase()}</span></td>
+        <td>
+          <select class="status-select" onchange="updateOrderStatus(${o.id},this.value)">
+            ${['received','preparing','ready','out-for-delivery','delivered'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}</option>`).join('')}
+          </select>
+        </td>
+        <td style="font-size:.75rem;color:var(--grey-500)">${new Date(o.created_at).toLocaleString('en-IN')}</td>
+      </tr>`;
+    }); }
+    document.getElementById('orderTableBody').innerHTML=html;
+  }).catch(()=>{ document.getElementById('orderTableBody').innerHTML='<tr><td colspan="8" class="loading-row" style="color:var(--error)"><i class="fa-solid fa-triangle-exclamation"></i> Error loading orders.</td></tr>'; });
+}
 
-        // Reset offer form
-        function resetOfferForm() {
-            ['offerId','offerTitle','offerDiscount','offerImage','offerStart','offerEnd','offerDescription'].forEach(id => {
-                document.getElementById(id).value = '';
-            });
-            document.getElementById('offerStatus').value = '1';
-        }
+function updateOrderStatus(id,status){
+  fetch(`order_update.php?id=${id}&status=${encodeURIComponent(status)}`).then(r=>r.json()).then(d=>{ if(!d.success&&!d.message) return; }).catch(()=>{});
+}
 
-        // Save Offer (insert or update)
-        function saveOffer() {
-            const title = document.getElementById('offerTitle').value.trim();
-            if (!title) { alert('❌ Title is required!'); return; }
+// ── MENU ──
+function loadMenu(){
+  document.getElementById('menuTableBody').innerHTML='<tr><td colspan="5" class="loading-row"><i class="fa-solid fa-spinner fa-spin"></i> Loading…</td></tr>';
+  fetch('menu_fetch.php').then(r=>r.json()).then(data=>{
+    if(!data.length){ document.getElementById('menuTableBody').innerHTML='<tr><td colspan="5" class="loading-row">No menu items yet.</td></tr>'; return; }
+    document.getElementById('menuTableBody').innerHTML=data.map(item=>`<tr>
+      <td><img src="${item.image||'images/placeholder.jpg'}" class="food-thumb" onerror="this.src='images/placeholder.jpg'"></td>
+      <td style="font-weight:600">${item.name}</td>
+      <td style="font-weight:700">₹${parseFloat(item.price).toLocaleString()}</td>
+      <td><span style="color:${item.type==='veg'?'var(--success)':'var(--error)';};font-weight:600;font-size:.75rem">${item.type==='veg'?'🥬 Veg':'🍗 Non-Veg'}</span></td>
+      <td style="display:flex;gap:6px;align-items:center">
+        <button class="btn-edit" onclick='editMenu(${JSON.stringify(item)})'>Edit</button>
+        <button class="btn-del" onclick="deleteMenu(${item.id})">Delete</button>
+      </td>
+    </tr>`).join('');
+  }).catch(()=>{ document.getElementById('menuTableBody').innerHTML='<tr><td colspan="5" style="color:var(--error);text-align:center;padding:20px">Error loading menu.</td></tr>'; });
+}
 
-            const formData = new FormData();
-            formData.append('id',                  document.getElementById('offerId').value);
-            formData.append('title',               title);
-            formData.append('discount_percentage', document.getElementById('offerDiscount').value);
-            formData.append('image',               document.getElementById('offerImage').value);
-            formData.append('start_date',          document.getElementById('offerStart').value);
-            formData.append('end_date',            document.getElementById('offerEnd').value);
-            formData.append('is_active',           document.getElementById('offerStatus').value);
-            formData.append('description',         document.getElementById('offerDescription').value);
+function editMenu(item){
+  document.getElementById('menuFormTitle').textContent='Edit Item';
+  document.getElementById('menuId').value=item.id||'';
+  document.getElementById('dishName').value=item.name||'';
+  document.getElementById('dishPrice').value=item.price||'';
+  document.getElementById('dishType').value=item.type||'veg';
+  document.getElementById('dishCategory').value=item.category||'starters';
+  document.getElementById('dishDesc').value=item.description||'';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function resetMenuForm(){
+  document.getElementById('menuFormTitle').textContent='Add Menu Item';
+  ['menuId','dishName','dishPrice','dishDesc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('dishType').value='veg';
+  document.getElementById('dishImage').value='';
+}
+function saveMenu(){
+  const fd=new FormData();
+  fd.append('id',document.getElementById('menuId').value);
+  fd.append('name',document.getElementById('dishName').value);
+  fd.append('price',document.getElementById('dishPrice').value);
+  fd.append('type',document.getElementById('dishType').value);
+  fd.append('category',document.getElementById('dishCategory').value);
+  fd.append('description',document.getElementById('dishDesc').value);
+  const file=document.getElementById('dishImage').files[0]; if(file) fd.append('image',file);
+  fetch('menu_save.php',{method:'POST',body:fd}).then(r=>r.json()).then(d=>{ BFCAlert.toast(d.message||'Saved!','success'); resetMenuForm(); loadMenu(); }).catch(()=>BFCAlert.toast('Save failed.','error'));
+}
+function deleteMenu(id){ BFCAlert.confirm('Delete Item','Are you sure you want to delete this menu item?',{confirmText:'Yes, Delete',danger:true}).then(ok=>{ if(ok) fetch('menu_delete.php?id='+id).then(r=>r.json()).then(d=>{ BFCAlert.toast(d.message||'Deleted!','success'); loadMenu(); }); }); }
 
-            fetch('offer_save.php', { method: 'POST', body: formData })
-                .then(res => res.json())
-                .then(data => {
-                    alert(data.message || '✅ Offer saved!');
-                    if (data.success !== false) {
-                        resetOfferForm();
-                        loadOffers();
-                    }
-                })
-                .catch(() => alert('❌ Save failed. Check offer_save.php'));
-        }
+// ── OFFERS ──
+function loadOffers(){
+  document.getElementById('offerGrid').innerHTML='<div class="glass-card loading-row"><i class="fa-solid fa-spinner fa-spin"></i> Loading offers…</div>';
+  fetch('offer_fetch.php').then(r=>r.json()).then(data=>{
+    if(!data.length){ document.getElementById('offerGrid').innerHTML='<div class="glass-card loading-row">No offers yet. Add one!</div>'; return; }
+    document.getElementById('offerGrid').innerHTML=data.map(o=>`<div class="offer-card-admin">
+      <div class="offer-card-top">
+        <div>
+          <div class="offer-title-txt">${o.title}</div>
+          <div class="offer-desc-txt">${o.description||'—'}</div>
+        </div>
+        ${o.discount_percentage?`<div class="offer-discount-badge">${o.discount_percentage}%</div>`:''}
+      </div>
+      <div class="offer-footer">
+        <div>
+          <div class="active-dot ${o.is_active==1?'dot-active':'dot-inactive'}">${o.is_active==1?'Active':'Inactive'}</div>
+          <div class="offer-period" style="margin-top:4px">${o.start_date||'—'} → ${o.end_date||'—'}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn-edit" onclick='editOffer(${JSON.stringify(o)})'>Edit</button>
+          <button class="btn-del" onclick="deleteOffer(${o.id})">Delete</button>
+        </div>
+      </div>
+    </div>`).join('');
+  }).catch(()=>{ document.getElementById('offerGrid').innerHTML='<div class="glass-card loading-row" style="color:var(--error)">Error loading offers.</div>'; });
+}
 
-        // Delete Offer
-        function deleteOffer(id) {
-            if (confirm('Delete this offer?')) {
-                fetch(`offer_delete.php?id=${id}`)
-                    .then(res => res.json())
-                    .then(data => {
-                        alert(data.message || '✅ Offer deleted!');
-                        loadOffers();
-                    })
-                    .catch(() => alert('❌ Delete failed. Check offer_delete.php'));
-            }
-        }
+function editOffer(o){
+  document.getElementById('offerFormTitle').textContent='Edit Offer';
+  document.getElementById('offerId').value=o.id||'';
+  document.getElementById('offerTitle').value=o.title||'';
+  document.getElementById('offerDiscount').value=o.discount_percentage||'';
+  document.getElementById('offerImage').value=o.image||'';
+  document.getElementById('offerStart').value=o.start_date||'';
+  document.getElementById('offerEnd').value=o.end_date||'';
+  document.getElementById('offerStatus').value=o.is_active!=null?String(o.is_active):'1';
+  document.getElementById('offerDesc').value=o.description||'';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function resetOfferForm(){
+  document.getElementById('offerFormTitle').textContent='Add Offer';
+  ['offerId','offerTitle','offerDiscount','offerImage','offerStart','offerEnd','offerDesc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('offerStatus').value='1';
+}
+function saveOffer(){
+  const title=document.getElementById('offerTitle').value.trim();
+  if(!title){ BFCAlert.toast('Title is required!','warning'); return; }
+  const fd=new FormData();
+  fd.append('id',document.getElementById('offerId').value);
+  fd.append('title',title);
+  fd.append('discount_percentage',document.getElementById('offerDiscount').value);
+  fd.append('image',document.getElementById('offerImage').value);
+  fd.append('start_date',document.getElementById('offerStart').value);
+  fd.append('end_date',document.getElementById('offerEnd').value);
+  fd.append('is_active',document.getElementById('offerStatus').value);
+  fd.append('description',document.getElementById('offerDesc').value);
+  fetch('offer_save.php',{method:'POST',body:fd}).then(r=>r.json()).then(d=>{ BFCAlert.toast(d.message||'Saved!','success'); resetOfferForm(); loadOffers(); }).catch(()=>BFCAlert.toast('Save failed.','error'));
+}
+function deleteOffer(id){ BFCAlert.confirm('Delete Offer','Are you sure you want to delete this offer?',{confirmText:'Yes, Delete',danger:true}).then(ok=>{ if(ok) fetch('offer_delete.php?id='+id).then(r=>r.json()).then(d=>{ BFCAlert.toast(d.message||'Deleted!','success'); loadOffers(); }); }); }
 
-        // Auto-login check
-        if (sessionStorage.getItem('adminLoggedIn')) {
-            document.getElementById('loginOverlay').style.display = 'none';
-            document.getElementById('adminPanel').style.display = 'block';
-            loadOrders();
-            loadMenu();
-            loadOffers();
-        }
+// Auto-refresh orders every 30s
+setInterval(()=>{ if(currentTab==='orders') loadOrders(); }, 30000);
 
-        // Enter key login
-        document.addEventListener('keypress', e => {
-            if (e.key === 'Enter' && document.getElementById('loginOverlay').style.display !== 'none') {
-                login();
-            }
-        });
-    </script>
+// Admin dark mode toggle
+function toggleAdminTheme(){
+  const current = document.documentElement.getAttribute('data-theme') || 'light';
+  const next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('bfc-theme', next);
+  document.getElementById('adminThemeIcon').className = next === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+}
+// Sync icon on load
+(function(){
+  const t = document.documentElement.getAttribute('data-theme');
+  const icon = document.getElementById('adminThemeIcon');
+  if(icon) icon.className = t === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+})();
+</script>
+<script src="bfc-alerts.js"></script>
 </body>
 </html>

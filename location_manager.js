@@ -25,22 +25,44 @@ const TN_DISTRICTS = [
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    // ── 1. Inject Location Button after logo in header ──
-    const header = document.querySelector('header');
-    if (header) {
-        const logo = header.querySelector('.logo');
-        if (logo) {
-            logo.insertAdjacentHTML('afterend', `
-                <div id="locationBtn" onclick="openLocationModal()"
-                     style="margin-left:16px; display:inline-flex; align-items:center; gap:7px;
-                            cursor:pointer; color:#d4af37; background:rgba(255,255,255,0.08);
-                            padding:7px 14px; border-radius:20px; border:1px solid rgba(255,255,255,0.15);
-                            transition:0.3s; font-weight:600; font-size:0.88rem; white-space:nowrap;">
-                    <i class="fa-solid fa-location-dot"></i>
-                    <span id="currentLocText">Select Location</span>
-                    <i class="fa-solid fa-chevron-down" style="font-size:0.65rem; opacity:0.7;"></i>
-                </div>
-            `);
+    // ── 1. Inject Location Button into new navbar ──
+    // Try new navbar first (.bfc-nav), then fallback to old header
+    const nav    = document.querySelector('.bfc-nav');
+    const spacer = nav ? nav.querySelector('.nav-spacer') : null;
+    if (nav && spacer) {
+        spacer.insertAdjacentHTML('afterend', `
+            <div id="locationBtn" onclick="openLocationModal()"
+                 style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+                        color:#374151;background:#F9FAFB;padding:7px 13px;
+                        border-radius:999px;border:1.5px solid #E5E7EB;
+                        transition:all 0.22s;font-weight:600;font-size:0.82rem;
+                        white-space:nowrap;font-family:'Inter',sans-serif;"
+                 onmouseover="this.style.borderColor='#FFC107';this.style.color='#D97706'"
+                 onmouseout="this.style.borderColor='#E5E7EB';this.style.color='#374151'">
+                <i class="fa-solid fa-location-dot" style="color:#FFC107;font-size:0.85rem"></i>
+                <span id="currentLocText">Select Location</span>
+                <i class="fa-solid fa-chevron-down" style="font-size:0.6rem;opacity:0.5"></i>
+            </div>
+        `);
+    } else {
+        // Fallback: old header structure
+        const header = document.querySelector('header');
+        if (header) {
+            const logo = header.querySelector('.logo');
+            if (logo) {
+                logo.insertAdjacentHTML('afterend', `
+                    <div id="locationBtn" onclick="openLocationModal()"
+                         style="margin-left:16px;display:inline-flex;align-items:center;gap:7px;
+                                cursor:pointer;color:#D97706;background:#FFF8E1;padding:7px 14px;
+                                border-radius:20px;border:1.5px solid #FFC107;
+                                transition:0.3s;font-weight:600;font-size:0.88rem;white-space:nowrap;
+                                font-family:'Inter',sans-serif;">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span id="currentLocText">Select Location</span>
+                        <i class="fa-solid fa-chevron-down" style="font-size:0.65rem;opacity:0.7"></i>
+                    </div>
+                `);
+            }
         }
     }
 
@@ -62,186 +84,191 @@ function buildModalHTML() {
     <style>
         /* ── Overlay ── */
         .loc-overlay {
-            position:fixed; inset:0;
-            background:rgba(15,42,68,0.93); backdrop-filter:blur(8px);
-            z-index:9999; display:none; align-items:center; justify-content:center;
+            /* translateZ(0) creates a GPU compositing layer, escaping any
+               ancestor containing-block created by CSS transform animations
+               (e.g. the food-strip scrolling animation on the home page). */
+            position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(0,0,0,0.55); backdrop-filter:blur(6px);
+            z-index:99999; display:none; align-items:center; justify-content:center;
+            padding:12px;
+            transform:translateZ(0); -webkit-transform:translateZ(0);
         }
+        @keyframes locFadeIn { from{opacity:0} to{opacity:1} }
         /* ── Modal box ── */
         .loc-box {
-            background:#0f2a44; border:1px solid rgba(255,255,255,0.14);
-            border-radius:22px; padding:32px 28px; width:92%; max-width:440px;
-            color:#fff; box-shadow:0 16px 60px rgba(0,0,0,0.65); position:relative;
-            font-family:'Poppins',sans-serif;
+            background:var(--bg-card,#ffffff); border:1px solid var(--border-color,#E5E7EB);
+            border-radius:16px; padding:16px 18px 14px; width:100%; max-width:380px;
+            max-height:calc(100vh - 24px); overflow-y:auto;
+            color:var(--text-primary,#111827); box-shadow:0 20px 60px rgba(0,0,0,0.22); position:relative;
+            font-family:'Inter',-apple-system,sans-serif;
+            animation:locSlideUp .25s cubic-bezier(.34,1.2,.64,1);
         }
-        .loc-box h3 {
-            color:#d4af37; font-family:'Playfair Display',serif;
-            font-size:1.45rem; margin-bottom:6px;
+        @keyframes locSlideUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+        .loc-box::-webkit-scrollbar { width:4px; }
+        .loc-box::-webkit-scrollbar-thumb { background:var(--yellow,#FFC107); border-radius:4px; }
+        .loc-header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+        .loc-header-text h3 {
+            color:var(--text-primary,#111827); font-family:'Inter',sans-serif; font-weight:800;
+            font-size:0.95rem; margin:0 1px;
         }
-        .loc-box .loc-subtitle {
-            font-size:0.82rem; opacity:0.65; margin-bottom:20px;
-        }
+        .loc-header-text h3 i { color:#D97706; margin-right:5px; }
+        .loc-header-text p { font-size:0.72rem; color:var(--text-secondary,#6B7280); margin:0; }
         .loc-close-btn {
-            position:absolute; top:14px; right:16px;
-            cursor:pointer; color:rgba(255,255,255,0.45); font-size:1.1rem;
-            background:none; border:none; padding:4px;
-            transition:color 0.2s;
+            cursor:pointer; color:var(--text-muted,#9CA3AF); font-size:0.82rem;
+            background:var(--grey-100,#F3F4F6); border:none; border-radius:50%;
+            width:28px; height:28px; min-width:28px; display:flex; align-items:center; justify-content:center;
+            transition:all 0.18s; flex-shrink:0;
         }
-        .loc-close-btn:hover { color:#fff; }
+        .loc-close-btn:hover { background:var(--grey-200,#E5E7EB); color:var(--text-primary,#111827); }
 
-        /* ── GPS button ── */
         .loc-gps-btn {
             width:100%; display:flex; align-items:center; justify-content:center;
-            gap:9px; padding:12px 16px;
-            background:rgba(78,195,255,0.1); border:1px solid rgba(78,195,255,0.35);
-            border-radius:12px; color:#7dd8f8; font-weight:600; font-size:0.9rem;
-            cursor:pointer; transition:0.25s; margin-bottom:16px;
-            font-family:'Poppins',sans-serif;
+            gap:7px; padding:8px 12px;
+            background:#EFF6FF; border:1.5px solid #BFDBFE;
+            border-radius:9px; color:#1D4ED8; font-weight:600; font-size:0.8rem;
+            cursor:pointer; transition:0.18s; margin-bottom:7px;
+            font-family:'Inter',sans-serif;
         }
-        .loc-gps-btn:hover { background:rgba(78,195,255,0.18); border-color:rgba(78,195,255,0.6); }
+        .loc-gps-btn:hover { background:#DBEAFE; border-color:#93C5FD; }
         .loc-gps-btn.loading { opacity:0.6; cursor:not-allowed; }
+        [data-theme="dark"] .loc-gps-btn { background:rgba(29,78,216,.12); border-color:rgba(147,197,253,.3); color:#93C5FD; }
 
-        /* ── Divider ── */
         .loc-divider {
-            display:flex; align-items:center; gap:10px;
-            margin-bottom:16px; font-size:0.78rem; opacity:0.45;
+            display:flex; align-items:center; gap:7px;
+            margin-bottom:7px; font-size:0.64rem; color:var(--text-muted,#9CA3AF);
+            font-weight:700; letter-spacing:0.5px; text-transform:uppercase;
         }
         .loc-divider::before, .loc-divider::after {
-            content:''; flex:1; height:1px; background:rgba(255,255,255,0.15);
+            content:''; flex:1; height:1px; background:var(--border-color,#E5E7EB);
         }
 
-        /* ── Search wrapper ── */
-        .loc-search-wrap { position:relative; margin-bottom:6px; }
+        .loc-search-wrap { position:relative; margin-bottom:5px; }
         .loc-search-input {
-            width:100%; padding:12px 40px 12px 14px;
-            background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.15);
-            border-radius:12px; color:#fff; font-size:0.95rem; outline:none;
-            font-family:'Poppins',sans-serif; transition:border-color 0.2s;
+            width:100%; padding:8px 34px 8px 11px;
+            background:var(--bg-input,#F9FAFB); border:1.5px solid var(--border-color,#E5E7EB);
+            border-radius:9px; color:var(--text-primary,#111827); font-size:0.82rem; outline:none;
+            font-family:'Inter',sans-serif; transition:border-color 0.18s;
         }
-        .loc-search-input:focus { border-color:#d4af37; }
+        .loc-search-input:focus { border-color:#FFC107; box-shadow:0 0 0 3px rgba(255,193,7,0.12); background:var(--bg-card,#fff); }
+        .loc-search-input::placeholder { color:var(--text-muted,#D1D5DB); }
         .loc-search-icon {
-            position:absolute; right:13px; top:50%; transform:translateY(-50%);
-            color:#d4af37; opacity:0.7; pointer-events:none; font-size:0.9rem;
+            position:absolute; right:12px; top:50%; transform:translateY(-50%);
+            color:#FFC107; pointer-events:none; font-size:0.82rem;
         }
 
-        /* ── Suggestions dropdown ── */
         .loc-suggestions {
-            background:#0a1f33; border:1px solid rgba(255,255,255,0.12);
-            border-radius:10px; max-height:200px; overflow-y:auto;
-            margin-bottom:14px; display:none;
+            background:var(--bg-card,#fff); border:1px solid var(--border-color,#E5E7EB);
+            border-radius:9px; max-height:140px; overflow-y:auto;
+            margin-bottom:7px; display:none; box-shadow:0 4px 16px rgba(0,0,0,0.1);
         }
         .loc-suggestions::-webkit-scrollbar { width:4px; }
-        .loc-suggestions::-webkit-scrollbar-thumb { background:#d4af37; border-radius:4px; }
+        .loc-suggestions::-webkit-scrollbar-thumb { background:#FFC107; border-radius:4px; }
         .loc-sug-item {
-            padding:11px 14px; cursor:pointer; font-size:0.9rem;
-            border-bottom:1px solid rgba(255,255,255,0.05); transition:background 0.15s;
-            display:flex; align-items:center; gap:8px;
+            padding:8px 11px; cursor:pointer; font-size:0.8rem; color:var(--text-secondary,#374151);
+            border-bottom:1px solid var(--border-color,#F3F4F6); transition:background 0.12s;
+            display:flex; align-items:center; gap:6px; font-family:'Inter',sans-serif;
         }
         .loc-sug-item:last-child { border-bottom:none; }
-        .loc-sug-item:hover, .loc-sug-item.active { background:rgba(212,175,55,0.12); color:#d4af37; }
-        .loc-sug-item i { font-size:0.78rem; opacity:0.5; }
-        .loc-sug-empty { padding:14px; text-align:center; font-size:0.85rem; opacity:0.5; }
+        .loc-sug-item:hover, .loc-sug-item.active { background:var(--yellow-light,#FFF8E1); color:#D97706; }
+        .loc-sug-item i { font-size:0.7rem; color:#FFC107; }
+        .loc-sug-empty { padding:12px; text-align:center; font-size:0.82rem; color:var(--text-muted,#9CA3AF); }
 
         /* ── Primary confirm button ── */
         .loc-confirm-btn {
-            width:100%; padding:13px; margin-top:4px;
-            background:linear-gradient(45deg,#d4af37,#f1c94b);
-            color:#0f2a44; border:none; border-radius:12px;
-            font-weight:800; font-size:1rem; cursor:pointer;
-            font-family:'Poppins',sans-serif; transition:opacity 0.2s;
+            width:100%; padding:9px; margin-top:2px;
+            background:#FFC107; color:#111827; border:none; border-radius:999px;
+            font-weight:800; font-size:0.85rem; cursor:pointer;
+            font-family:'Inter',sans-serif; transition:all 0.18s;
         }
-        .loc-confirm-btn:disabled { opacity:0.4; cursor:not-allowed; }
+        .loc-confirm-btn:hover:not(:disabled) { background:#F59E0B; color:#fff; transform:translateY(-1px); box-shadow:0 4px 16px rgba(255,193,7,.4); }
+        .loc-confirm-btn:disabled { opacity:0.38; cursor:not-allowed; }
+        .loc-err { color:#DC2626; font-size:0.72rem; margin-bottom:6px; display:none;
+            background:#FEF2F2; padding:6px 9px; border-radius:7px; border-left:3px solid #DC2626; }
+        [data-theme="dark"] .loc-err { background:rgba(220,38,38,.12); }
+        .loc-status { font-size:0.72rem; color:#1D4ED8; margin-bottom:6px;
+            display:none; background:#EFF6FF; padding:5px 9px; border-radius:7px; }
+        [data-theme="dark"] .loc-status { background:rgba(29,78,216,.12); color:#93C5FD; }
 
-        /* ── Error text ── */
-        .loc-err { color:#ff6b6b; font-size:0.82rem; margin-bottom:10px; display:none; min-height:18px; }
-
-        /* ── Status text ── */
-        .loc-status { font-size:0.82rem; color:#7dd8f8; margin-bottom:10px; display:none; }
-
-        /* ── Not Serviceable block ── */
-        #locNotServBlock { display:none; margin-top:14px; }
+        #locNotServBlock { display:none; margin-top:4px; }
         .loc-not-serv-badge {
-            background:rgba(255,107,107,0.1); border:1px solid rgba(255,107,107,0.3);
-            border-radius:12px; padding:16px; margin-bottom:14px; text-align:center;
+            background:#FEF2F2; border:1px solid #FECACA;
+            border-radius:9px; padding:10px 12px; margin-bottom:8px; text-align:center;
         }
-        .loc-not-serv-badge i { font-size:1.6rem; color:#ff6b6b; margin-bottom:8px; display:block; }
-        .loc-not-serv-badge strong { display:block; margin-bottom:4px; font-size:1rem; }
-        .loc-not-serv-badge span { font-size:0.8rem; opacity:0.65; }
+        [data-theme="dark"] .loc-not-serv-badge { background:rgba(220,38,38,.1); border-color:rgba(220,38,38,.25); }
+        .loc-not-serv-badge i { font-size:1.1rem; color:#DC2626; margin-bottom:4px; display:block; }
+        .loc-not-serv-badge strong { display:block; margin-bottom:2px; font-size:0.82rem; color:var(--text-primary,#111827); }
+        .loc-not-serv-badge span { font-size:0.7rem; color:var(--text-secondary,#6B7280); }
         .loc-notify-input {
-            width:100%; padding:11px 14px;
-            background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.15);
-            border-radius:10px; color:#fff; font-size:0.9rem; outline:none;
-            font-family:'Poppins',sans-serif; margin-bottom:10px;
+            width:100%; padding:8px 11px;
+            background:var(--bg-input,#F9FAFB); border:1.5px solid var(--border-color,#E5E7EB);
+            border-radius:8px; color:var(--text-primary,#111827); font-size:0.8rem; outline:none;
+            font-family:'Inter',sans-serif; margin-bottom:6px; transition:border-color 0.18s;
         }
-        .loc-notify-input:focus { border-color:#d4af37; }
+        .loc-notify-input:focus { border-color:#FFC107; }
+        .loc-notify-input::placeholder { color:var(--text-muted,#D1D5DB); }
         .loc-notify-btn {
-            width:100%; padding:11px;
-            background:rgba(212,175,55,0.15); border:1px solid rgba(212,175,55,0.4);
-            border-radius:10px; color:#d4af37; font-weight:700; font-size:0.9rem;
-            cursor:pointer; font-family:'Poppins',sans-serif; margin-bottom:8px; transition:0.2s;
+            width:100%; padding:8px; background:#FFF8E1; border:1.5px solid #FFC107;
+            border-radius:999px; color:#D97706; font-weight:700; font-size:0.78rem;
+            cursor:pointer; font-family:'Inter',sans-serif; margin-bottom:6px; transition:0.18s;
         }
-        .loc-notify-btn:hover { background:rgba(212,175,55,0.25); }
+        .loc-notify-btn:hover { background:#FFC107; color:#111827; }
         .loc-change-btn {
-            width:100%; padding:10px;
-            background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12);
-            border-radius:10px; color:rgba(255,255,255,0.7); font-size:0.88rem;
-            cursor:pointer; font-family:'Poppins',sans-serif; transition:0.2s;
+            width:100%; padding:7px; background:var(--grey-50,#F9FAFB);
+            border:1px solid var(--border-color,#E5E7EB); border-radius:999px;
+            color:var(--text-secondary,#6B7280); font-size:0.76rem;
+            cursor:pointer; font-family:'Inter',sans-serif; transition:0.18s;
         }
-        .loc-change-btn:hover { background:rgba(255,255,255,0.12); }
+        .loc-change-btn:hover { background:var(--grey-100,#F3F4F6); color:var(--text-primary,#374151); }
 
         /* ── Coming Soon product badge ── */
         .coming-soon-btn {
-            width:100%; padding:11px; display:flex; align-items:center;
-            justify-content:center; gap:6px;
-            background:rgba(255,255,255,0.04);
-            border:1px dashed rgba(212,175,55,0.35); border-radius:30px;
-            color:rgba(212,175,55,0.7); font-weight:600; font-size:0.85rem;
-            cursor:not-allowed; font-family:'Poppins',sans-serif;
+            display:inline-flex; align-items:center; justify-content:center;
+            gap:5px; padding:7px 16px;
+            background:#F9FAFB; border:1.5px dashed #D1D5DB;
+            border-radius:999px; color:#9CA3AF; font-weight:600; font-size:0.76rem;
+            cursor:not-allowed; font-family:'Inter',sans-serif; white-space:nowrap;
         }
     </style>
 
     <!-- Location Modal -->
-    <div class="loc-overlay" id="locOverlay">
+    <div class="loc-overlay" id="locOverlay" onclick="if(event.target===this)closeLocationModal()">
       <div class="loc-box">
-        <button class="loc-close-btn" onclick="closeLocationModal()" title="Close">
+        <!-- Header -->
+        <div class="loc-header">
+          <div class="loc-header-text">
+            <h3 id="locModalTitle"><i class="fa-solid fa-map-location-dot"></i>Delivery Location</h3>
+            <p id="locSubtitle">Select your area to check if we deliver there.</p>
+          </div>
+          <button class="loc-close-btn" onclick="closeLocationModal()" title="Close">
             <i class="fa-solid fa-xmark"></i>
-        </button>
-
-        <h3 id="locModalTitle"><i class="fa-solid fa-map-location-dot" style="margin-right:8px;"></i>Delivery Location</h3>
-        <p class="loc-subtitle" id="locSubtitle">Select your area to check if we deliver there.</p>
-
+          </button>
+        </div>
         <!-- Main selection block -->
         <div id="locSelectBlock">
-            <!-- GPS -->
             <button class="loc-gps-btn" id="locGpsBtn" onclick="useCurrentLocation()">
                 <i class="fa-solid fa-location-crosshairs"></i> Use Current Location
             </button>
-
-            <div class="loc-divider">OR SEARCH DISTRICT</div>
-
-            <!-- Autocomplete -->
+            <div class="loc-divider">or search district</div>
             <div class="loc-search-wrap">
                 <input type="text" id="locSearchInput" class="loc-search-input"
                        placeholder="Type a Tamil Nadu district..." autocomplete="off">
                 <i class="fa-solid fa-magnifying-glass loc-search-icon"></i>
             </div>
             <div id="locSuggestions" class="loc-suggestions"></div>
-
             <div class="loc-err" id="locErr"></div>
             <div class="loc-status" id="locStatus"></div>
-
             <button class="loc-confirm-btn" id="locConfirmBtn" onclick="confirmSelectedDistrict()" disabled>
-                <i class="fa-solid fa-check" style="margin-right:6px;"></i>Confirm Location
+                <i class="fa-solid fa-check" style="margin-right:5px"></i>Confirm Location
             </button>
         </div>
-
         <!-- Not serviceable block -->
         <div id="locNotServBlock">
             <div class="loc-not-serv-badge">
                 <i class="fa-solid fa-clock"></i>
                 <strong>Coming Soon to <span id="locNotServCity"></span>!</strong>
-                <span>We're not delivering there yet, but we're expanding fast.</span>
+                <span>We're not delivering there yet — expanding fast!</span>
             </div>
-            <input type="tel" id="locNotifyPhone" class="loc-notify-input" placeholder="Your Phone — we'll notify you!">
+            <input type="tel" id="locNotifyPhone" class="loc-notify-input" placeholder="Your phone — we'll notify you!">
             <button class="loc-notify-btn" onclick="submitNotify()">
                 <i class="fa-solid fa-bell"></i> Notify Me
             </button>
@@ -572,7 +599,7 @@ window.showSelectBlock = function() {
 window.submitNotify = async function() {
     const phone = document.getElementById('locNotifyPhone').value.trim();
     const city  = localStorage.getItem('delivery_location') || '';
-    if (!phone) { alert('Please enter your phone number.'); return; }
+    if (!phone) { BFCAlert.toast('Please enter your phone number.','warning'); return; }
 
     try {
         await fetch('api/save_notify.php', {
@@ -580,10 +607,10 @@ window.submitNotify = async function() {
             headers: { 'Content-Type': 'application/json' },
             body:    JSON.stringify({ phone, requested_location: city })
         });
-        alert(`Got it! We'll notify you when we start delivering in ${city}.`);
+        BFCAlert.toast(`We'll notify you when we start delivering in ${city}! 😊`,'success',4000);
         closeLocationModal();
     } catch (e) {
-        alert('Failed to save. Please try again.');
+        BFCAlert.toast('Failed to save. Please try again.','error');
     }
 };
 
@@ -604,11 +631,23 @@ window.openLocationModal = function() {
             showNotServBlock(saved);
         }
     }
-    document.getElementById('locOverlay').style.display = 'flex';
+    // Set overlay to exact viewport dimensions via JS to guarantee correct
+    // positioning even when ancestor CSS transforms create a new containing block.
+    const overlay = document.getElementById('locOverlay');
+    overlay.style.top    = '0px';
+    overlay.style.left   = '0px';
+    overlay.style.width  = window.innerWidth  + 'px';
+    overlay.style.height = window.innerHeight + 'px';
+    overlay.style.display = 'flex';
+    // Prevent background from scrolling while modal is open
+    document.documentElement.style.overflow = 'hidden';
 };
 
 window.closeLocationModal = function() {
-    document.getElementById('locOverlay').style.display = 'none';
+    const overlay = document.getElementById('locOverlay');
+    overlay.style.display = 'none';
+    // Restore scroll
+    document.documentElement.style.overflow = '';
 };
 
 // ============================================================

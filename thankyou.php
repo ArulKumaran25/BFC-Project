@@ -1,148 +1,218 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Order Confirmed | BFC Hotel</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmed! | BFC Hotel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <script>(function(){var t=localStorage.getItem('bfc-theme');if(t)document.documentElement.setAttribute('data-theme',t);else if(window.matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.setAttribute('data-theme','dark');})();</script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { background:var(--bg-page); padding-top:var(--nav-h); min-height:100vh; color:var(--text-primary); }
 
-<!-- FONTS -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    .ty-page { max-width:600px; margin:40px auto; padding:0 5% 80px; }
 
-<!-- ICONS -->
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    /* SUCCESS CARD */
+    .success-card { background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--r-xl); padding:44px 36px; text-align:center; box-shadow:var(--shadow-md); position:relative; overflow:hidden; animation:scaleIn .4s var(--ease-spring); }
+    .success-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,var(--yellow),var(--yellow-dark)); }
 
-<style>
-:root {
-    --primary:#0f2a44; --secondary:#123c63; --accent:#d4af37; --accent-light:#f1c94b;
-    --text-light:#f8fafc; --glass:rgba(255,255,255,0.08); --glass-strong:rgba(255,255,255,0.12);
-    --glass-border:rgba(255,255,255,0.1); --shadow:0 8px 32px 0 rgba(0,0,0,0.3); --success:#00b894;
-}
-* {margin:0;padding:0;box-sizing:border-box;}
-body {font-family:'Poppins',sans-serif;background:radial-gradient(circle at top left,var(--secondary),var(--primary)); color:var(--text-light); min-height:100vh; display:flex; flex-direction:column; align-items:center;}
-header {width:100%; padding:20px 40px; background:rgba(15,42,68,0.85); backdrop-filter:blur(15px); display:flex; justify-content:space-between; border-bottom:1px solid var(--glass-border);}
-.logo {font-family:'Playfair Display',serif; font-size:1.5rem; color:var(--accent); text-decoration:none; font-weight:800;}
-.menu-btn {background:rgba(255,255,255,0.1); color:#fff; padding:10px 20px; border-radius:30px; text-decoration:none; border:1px solid var(--glass-border);}
-.menu-btn:hover {background:var(--accent); color:var(--primary);}
-.main-container {max-width:500px; width:100%; margin:50px auto; text-align:center;}
-.success-card {background:var(--glass); backdrop-filter:blur(15px); border:1px solid var(--glass-border); border-radius:25px; padding:40px; box-shadow:var(--shadow);}
-.success-icon {font-size:5rem; color:var(--success); margin-bottom:20px; animation:bounce 2s infinite;}
-@keyframes bounce {0%,20%,50%,80%,100%{transform:translateY(0);} 40%{transform:translateY(-10px);} 60%{transform:translateY(-5px);}}
-h1 {font-family:'Playfair Display',serif;color:var(--accent); font-size:2.2rem; margin-bottom:10px;}
-.subtitle {font-size:1rem; opacity:0.8; margin-bottom:30px;}
-.order-info {display:grid; grid-template-columns:repeat(2,1fr); gap:15px; background:rgba(0,0,0,0.2); padding:20px; border-radius:15px; margin-bottom:25px;}
-.info-item label {display:block; font-size:0.85rem; opacity:0.6; margin-bottom:5px;}
-.info-item p {font-size:1.1rem; font-weight:600; color:#fff;}
-.amount {color:var(--accent) !important; font-size:1.2rem !important;}
-.btn-group {display:flex; justify-content:center; gap:15px; margin-top:20px;}
-.btn {padding:12px 25px; border-radius:50px; border:none; font-weight:700; font-size:1rem; cursor:pointer; display:flex; align-items:center; gap:10px;}
-.btn-track {background:linear-gradient(45deg,var(--accent),var(--accent-light)); color:var(--primary);}
-.btn-track:hover {transform:translateY(-3px);}
-.btn-more {background:transparent; border:2px solid var(--accent); color:var(--accent);}
-.btn-more:hover {background:var(--accent); color:var(--primary);}
-.tracking-section {background:var(--glass); border-radius:20px; padding:20px; margin-top:25px; border:1px solid var(--glass-border); display:none; text-align:left;}
-.status {font-weight:600; margin-bottom:10px;}
-.timeline {position:relative; margin-top:10px;}
-.timeline-item {margin-bottom:15px;}
-.timeline-icon {display:inline-block; width:20px; height:20px; border-radius:50%; background:var(--accent); margin-right:10px;}
-.timeline-content {display:inline-block;}
-</style>
+    .check-ring { width:88px; height:88px; border-radius:50%; background:var(--success-bg); border:3px solid var(--success); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; animation:bounceY 1.5s ease both; }
+    .check-ring i { font-size:2.6rem; color:var(--success); }
+    @keyframes bounceY { 0%,20%,50%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-14px)} 60%{transform:translateY(-7px)} }
+
+    .ty-title    { font-size:2rem; font-weight:900; color:var(--black); letter-spacing:-.5px; margin-bottom:6px; }
+    .ty-subtitle { font-size:.95rem; color:var(--grey-500); margin-bottom:32px; }
+
+    /* ORDER INFO GRID */
+    .order-info { display:grid; grid-template-columns:1fr 1fr; gap:14px; background:var(--grey-50); border:1px solid var(--grey-100); border-radius:var(--r-lg); padding:20px; margin-bottom:28px; }
+    .info-item { text-align:left; }
+    .info-item label { display:block; font-size:.72rem; font-weight:600; color:var(--grey-500); text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
+    .info-item p { font-size:1rem; font-weight:700; color:var(--black); }
+    .info-item.full { grid-column:1/-1; }
+    .info-amount { color:var(--yellow-deeper) !important; font-size:1.15rem !important; }
+
+    /* CTA BUTTONS */
+    .ty-btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:28px; }
+
+    /* TRACKING */
+    .tracking-panel { background:var(--grey-50); border:1px solid var(--grey-100); border-radius:var(--r-lg); padding:22px; text-align:left; display:none; }
+    .tracking-panel h4 { font-size:.95rem; font-weight:700; color:var(--black); margin-bottom:18px; display:flex; align-items:center; gap:8px; }
+    .timeline { display:flex; flex-direction:column; gap:0; }
+    .tl-item  { display:flex; align-items:flex-start; gap:14px; position:relative; padding-bottom:20px; }
+    .tl-item:last-child { padding-bottom:0; }
+    .tl-item:not(:last-child)::before { content:''; position:absolute; left:14px; top:30px; width:2px; bottom:0; background:var(--grey-200); }
+    .tl-dot { width:30px; height:30px; border-radius:50%; border:2px solid var(--grey-300); background:var(--white); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:.78rem; transition:all .3s; }
+    .tl-dot.done   { background:var(--success); border-color:var(--success); color:var(--white); }
+    .tl-dot.active { background:var(--yellow); border-color:var(--yellow); color:var(--black); animation:pulse 1.5s ease infinite; }
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+    .tl-content { flex:1; }
+    .tl-label { font-size:.88rem; font-weight:700; color:var(--black); }
+    .tl-sub   { font-size:.76rem; color:var(--grey-500); margin-top:2px; }
+
+    /* CONFETTI */
+    .confetti-wrap { position:fixed; inset:0; pointer-events:none; z-index:9999; overflow:hidden; }
+    .confetti-piece { position:absolute; width:10px; height:10px; border-radius:2px; opacity:0; animation:confettiFall 3s ease forwards; }
+    @keyframes confettiFall {
+      0%   { transform:translateY(-20px) rotate(0deg); opacity:1; }
+      100% { transform:translateY(100vh) rotate(720deg); opacity:0; }
+    }
+  </style>
 </head>
-
 <body>
-<header>
-    <a href="index.html" class="logo">🍴 BFC Hotel</a>
-    <a href="menu.php" class="menu-btn"><i class="fa-solid fa-utensils"></i> Menu</a>
-</header>
 
-<div class="main-container">
-    <div class="success-card">
-        <div class="success-icon"><i class="fa-regular fa-circle-check"></i></div>
-        <h1>Order Confirmed!</h1>
-        <p class="subtitle">Your delicious food is on its way. 🍛</p>
+<!-- NAVBAR -->
+<nav class="bfc-nav" id="navbar">
+  <a href="index.html" class="nav-logo">
+    <img src="images/logo.png" alt="BFC Hotel">
+    <span class="nav-logo-text">BFC <span>Hotel</span></span>
+  </a>
+  <div class="nav-spacer"></div>
+  <a href="menu.php" class="nav-login-btn"><i class="fa-solid fa-utensils"></i> Menu</a>
+</nav>
 
-        <div class="order-info">
-            <div class="info-item">
-                <label>Order ID</label>
-                <p id="orderIdDisplay">Loading...</p>
-            </div>
-            <div class="info-item">
-                <label>Total Amount</label>
-                <p id="orderTotalDisplay" class="amount">₹0</p>
-            </div>
-            <div class="info-item" style="grid-column:1/-1;">
-                <label>Payment Method</label>
-                <p id="paymentMethodDisplay">Loading...</p>
-            </div>
-        </div>
+<!-- CONFETTI -->
+<div class="confetti-wrap" id="confettiWrap"></div>
 
-        <div class="btn-group">
-            <button class="btn btn-track" onclick="toggleTracking()"> <i class="fa-solid fa-location-dot"></i> Track Order </button>
-            <button class="btn btn-more" onclick="orderMore()"> <i class="fa-solid fa-plus"></i> Order More </button>
-        </div>
+<div class="ty-page">
+  <div class="success-card">
 
-        <div class="tracking-section" id="trackingSection">
-            <div class="status">Order Tracking</div>
-            <div id="trackingTimeline">Loading...</div>
-        </div>
+    <div class="check-ring">
+      <i class="fa-solid fa-check"></i>
     </div>
+
+    <h1 class="ty-title">Order Confirmed! 🎉</h1>
+    <p class="ty-subtitle">Your delicious food is being prepared with love.</p>
+
+    <div class="order-info">
+      <div class="info-item">
+        <label>Order ID</label>
+        <p id="orderIdDisplay">—</p>
+      </div>
+      <div class="info-item">
+        <label>Total Amount</label>
+        <p class="info-amount" id="orderTotalDisplay">₹0</p>
+      </div>
+      <div class="info-item full">
+        <label>Payment Method</label>
+        <p id="paymentDisplay">—</p>
+      </div>
+    </div>
+
+    <div class="ty-btns">
+      <button class="btn btn-primary" onclick="toggleTracking()">
+        <i class="fa-solid fa-location-dot"></i> Track Order
+      </button>
+      <button class="btn btn-outline" onclick="orderMore()">
+        <i class="fa-solid fa-plus"></i> Order More
+      </button>
+    </div>
+
+    <!-- TRACKING PANEL -->
+    <div class="tracking-panel" id="trackingPanel">
+      <h4><i class="fa-solid fa-clock-rotate-left" style="color:var(--yellow-deeper)"></i> Live Order Status</h4>
+      <div class="timeline" id="trackingTimeline">
+        <div style="text-align:center;padding:16px;color:var(--grey-500);font-size:.85rem"><i class="fa-solid fa-spinner fa-spin"></i> Loading status…</div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
-let currentOrderId = localStorage.getItem('orderId') || 'ORD' + Date.now();
-let orderTotal = parseFloat(localStorage.getItem('orderTotal')) || 0;
-let paymentMethod = localStorage.getItem('paymentMethod') || 'COD';
-let trackingInterval;
+// NAV SCROLL
+window.addEventListener('scroll',()=>document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>10));
 
-document.getElementById('orderIdDisplay').textContent = currentOrderId;
-document.getElementById('orderTotalDisplay').textContent = '₹' + orderTotal.toLocaleString('en-IN');
-document.getElementById('paymentMethodDisplay').textContent = paymentMethod;
+// ORDER INFO
+const currentOrderId  = localStorage.getItem('orderId')  || 'ORD'+Date.now();
+const orderTotal      = parseFloat(localStorage.getItem('orderTotal')) || 0;
+const paymentMethod   = localStorage.getItem('paymentMethod') || 'COD';
 
-function orderMore(){
-    if(confirm('Start a new order? Cart will be cleared.')){
-        localStorage.removeItem('cart');
-        window.location.href='menu.php';
-    }
+document.getElementById('orderIdDisplay').textContent    = currentOrderId;
+document.getElementById('orderTotalDisplay').textContent = '₹'+orderTotal.toLocaleString('en-IN');
+document.getElementById('paymentDisplay').textContent    = paymentMethod === 'COD' ? '💵 Cash on Delivery' : '📱 UPI / QR Code';
+
+// CONFETTI
+function launchConfetti() {
+  const colours=['#FFC107','#FF8F00','#16A34A','#DC2626','#3B82F6','#8B5CF6'];
+  const wrap=document.getElementById('confettiWrap');
+  for(let i=0;i<60;i++){
+    const el=document.createElement('div');
+    el.className='confetti-piece';
+    el.style.left=Math.random()*100+'%';
+    el.style.animationDelay=Math.random()*2+'s';
+    el.style.background=colours[Math.floor(Math.random()*colours.length)];
+    el.style.width=(Math.random()*10+6)+'px';
+    el.style.height=(Math.random()*10+6)+'px';
+    el.style.borderRadius=Math.random()>0.5?'50%':'2px';
+    wrap.appendChild(el);
+  }
+  setTimeout(()=>wrap.innerHTML='',5000);
 }
+launchConfetti();
+
+// TRACKING
+let trackingOpen=false, trackingInterval=null;
 
 function toggleTracking(){
-    const section = document.getElementById('trackingSection');
-    if(section.style.display === 'block'){
-        section.style.display = 'none';
-        clearInterval(trackingInterval);
-    } else {
-        section.style.display = 'block';
-        fetchTracking(); // fetch immediately
-        trackingInterval = setInterval(fetchTracking, 5000); // update every 5s
-    }
+  const panel=document.getElementById('trackingPanel');
+  if(!trackingOpen){
+    panel.style.display='block';
+    trackingOpen=true;
+    fetchTracking();
+    trackingInterval=setInterval(fetchTracking,5000);
+  } else {
+    panel.style.display='none';
+    trackingOpen=false;
+    clearInterval(trackingInterval);
+  }
 }
 
+const steps=[
+  {key:'received',     icon:'fa-inbox',         label:'Order Received',    sub:'We got your order!'},
+  {key:'preparing',    icon:'fa-fire-burner',    label:'Preparing',         sub:'Our chefs are cooking your meal'},
+  {key:'ready',        icon:'fa-check-double',   label:'Ready',             sub:'Your food is ready!'},
+  {key:'out-for-delivery', icon:'fa-motorcycle', label:'Out for Delivery',  sub:'On the way to you'},
+  {key:'delivered',    icon:'fa-house-circle-check', label:'Delivered',     sub:'Enjoy your meal! 😋'},
+];
+
 function fetchTracking(){
-    fetch('track_order.php?order_id=' + currentOrderId)
-    .then(res => res.json())
-    .then(data => {
-        const timeline = document.getElementById('trackingTimeline');
-        if(data.success){
-            const status = data.order.status;
-            const steps = ['received','preparing','ready','out-for-delivery','delivered'];
-            let html = '';
-            steps.forEach(s => {
-                html += `<div class="timeline-item">
-                            <span class="timeline-icon" style="background:${s===status?'#00b894':'#555'}"></span>
-                            <span class="timeline-content">${s.replace(/-/g,' ').toUpperCase()}</span>
-                         </div>`;
-            });
-            timeline.innerHTML = html;
-        } else {
-            document.getElementById('trackingTimeline').textContent = data.message;
-        }
+  fetch('track_order.php?order_id='+encodeURIComponent(currentOrderId))
+    .then(r=>r.json())
+    .then(data=>{
+      const tl=document.getElementById('trackingTimeline');
+      if(data.success){
+        const status=data.order.status;
+        const activeIdx=steps.findIndex(s=>s.key===status);
+        tl.innerHTML=steps.map((s,i)=>{
+          const isDone=i<activeIdx, isActive=i===activeIdx;
+          return `<div class="tl-item">
+            <div class="tl-dot ${isDone?'done':isActive?'active':''}">
+              ${isDone?'<i class="fa-solid fa-check"></i>':`<i class="fa-solid ${s.icon}"></i>`}
+            </div>
+            <div class="tl-content">
+              <div class="tl-label" style="color:${isActive?'var(--yellow-deeper)':isDone?'var(--success)':'var(--grey-500)'}">${s.label}</div>
+              ${isActive?`<div class="tl-sub">${s.sub}</div>`:''}
+            </div>
+          </div>`;
+        }).join('');
+      } else {
+        tl.innerHTML='<p style="font-size:.85rem;color:var(--grey-500);text-align:center;padding:16px">'+data.message+'</p>';
+      }
     })
-    .catch(err=>{
-        document.getElementById('trackingTimeline').textContent = 'Error fetching status';
-    });
+    .catch(()=>{ document.getElementById('trackingTimeline').innerHTML='<p style="font-size:.85rem;color:var(--error);text-align:center;padding:16px">Could not fetch order status.</p>'; });
+}
+
+function orderMore(){
+  BFCAlert.confirm(
+    'Start a New Order?',
+    'Your current cart will be cleared. Are you sure?',
+    {confirmText:'Yes, Start Fresh', cancelText:'Keep Cart', danger:false}
+  ).then(function(ok){ if(ok){ localStorage.removeItem('cart'); window.location.href='menu.php'; } });
 }
 </script>
+<script src="bfc-alerts.js"></script>
+<script src="theme.js"></script>
 </body>
 </html>
